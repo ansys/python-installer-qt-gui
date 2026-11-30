@@ -36,7 +36,7 @@ dynamic = ["version"]
 
 [project.optional-dependencies]
 tests = [
-    "packaging==26.3",
+    "packaging==26.4",
     "PyGithub==2.10.0",
     "appdirs==1.4.4",
     "requests==2.34.2",
@@ -56,7 +56,7 @@ doc = [
 ]
 freeze = [
     "pyinstaller==6.22.3",
-    "packaging==26.3",
+    "packaging==26.4",
     "PyGithub==2.10.0",
     "appdirs==1.4.4",
     "requests==2.34.2",
