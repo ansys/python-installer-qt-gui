@@ -31,7 +31,7 @@ import time
 
 from PySide6 import QtCore, QtGui, QtWidgets
 from packaging.specifiers import SpecifierSet
-from packaging.version import InvalidVersion, Version
+from packaging.version import Version
 
 from ansys.tools.installer.installed_table import DataComboBox
 from ansys.tools.installer.mcp_backend import (
@@ -320,8 +320,9 @@ class McpTab(QtWidgets.QWidget):
         self._setup_page()
         self._server_page()
         self._client_page()
+        self.pages.tabBar().moveTab(2, 1)
         self.action_stack = QtWidgets.QStackedWidget()
-        for actions in (self.install_actions, self.server_actions, self.client_actions):
+        for actions in (self.install_actions, self.client_actions, self.server_actions):
             self.action_stack.addWidget(actions)
         layout.addWidget(self.action_stack)
         self.pages.currentChanged.connect(self.action_stack.setCurrentIndex)
@@ -450,7 +451,7 @@ class McpTab(QtWidgets.QWidget):
         advanced.addLayout(manual)
         advanced.addWidget(
             self._label(
-                "Manual Python selections can fall outside the documented range. The MCP package's own Python requirements still apply."
+                "Add Python from another location. The selected release’s Python requirements still apply."
             )
         )
         layout.addWidget(self.install_options)
@@ -476,11 +477,11 @@ class McpTab(QtWidgets.QWidget):
         self.wheelhouse_path.textChanged.connect(self._requirements_changed)
 
     def _server_page(self):
-        layout = self._page(self.pages, "Server settings")
+        layout = self._page(self.pages, "Shared HTTP server")
         layout.setSpacing(10)
         layout.addWidget(
             self._label(
-                "For a coding agent on this computer, use the automatic connection in Coding agents. Start HTTP here when you need a shared server."
+                "Start a shared HTTP server when multiple clients need to use the same MCP instance. For a single IDE or agent, use IDE and agent setup."
             )
         )
         self.server_options = QtWidgets.QWidget()
@@ -509,7 +510,7 @@ class McpTab(QtWidgets.QWidget):
             )
         )
         stdio.addWidget(
-            self._button("Set up coding agent", lambda: self.pages.setCurrentIndex(2))
+            self._button("Set up coding agent", lambda: self.pages.setCurrentIndex(1))
         )
         self.solver_section, solver = self._section("Solver connection", options)
         self.connect = QtWidgets.QCheckBox("Connect to a running solver on startup")
@@ -591,7 +592,7 @@ class McpTab(QtWidgets.QWidget):
         self.http_port.valueChanged.connect(self._options_changed)
 
     def _client_page(self):
-        layout = self._page(self.pages, "Coding agents")
+        layout = self._page(self.pages, "IDE and agent setup")
         layout.setSpacing(10)
         self.client_section, client = self._section("Agent connection", layout)
         form = self._form(client)
@@ -1007,24 +1008,12 @@ class McpTab(QtWidgets.QWidget):
                 )
             )
 
-    def _catalog_filter(self):
+    def _reset_python_choices(self):
         for combo in (self.python_select, self.environment_select):
             for index in range(combo.count()):
-                data = combo.itemData(index) or {}
-                enabled = bool(self._choice_executable(combo, index))
-                reason = ""
-                if combo is self.python_select and data.get("version", "").startswith(
-                    "Python "
-                ):
-                    try:
-                        enabled = enabled and Version(
-                            data["version"].split(" ", 1)[1]
-                        ) in SpecifierSet(self.product.python)
-                        if not enabled:
-                            reason = f"{self.product.name} supports 64-bit Python {self.product.python}."
-                    except InvalidVersion:
-                        pass
-                self._set_choice_enabled(combo, index, enabled, reason)
+                self._set_choice_enabled(
+                    combo, index, bool(self._choice_executable(combo, index))
+                )
         self._choose_supported_python()
 
     def _requirements_changed(self, *_):
@@ -1035,7 +1024,7 @@ class McpTab(QtWidgets.QWidget):
         self._compatibility_error = ""
         self._compatibility_pending = False
         self._compatibility_timer.stop()
-        self._catalog_filter()
+        self._reset_python_choices()
         if self.isVisible() and not self.queue.active and not self._preparing:
             self._compatibility_pending = True
             self._compatibility_timer.start()
@@ -1144,27 +1133,8 @@ class McpTab(QtWidgets.QWidget):
             )
         if self._compatibility is not None:
             release = self._compatibility.release
-            required = str(
-                SpecifierSet(release.requires_python)
-                & SpecifierSet(self.product.python)
-            )
+            required = self._readable_python(release.requires_python)
             info = self._compatibility.interpreters.get(executable)
-            manual = (
-                not self._custom_environment()
-                and self._base_python() in self._manual_pythons
-            )
-            if manual:
-                required = release.requires_python
-                probe = self._compatibility.probes.get(executable)
-                if (
-                    probe
-                    and probe[1].bits == 64
-                    and Version(probe[1].version) in SpecifierSet(required)
-                ):
-                    return (
-                        True,
-                        f"Manual Python {probe[1].version}. This release requires Python {self._readable_python(required)}; package dependencies are checked during installation.",
-                    )
             if info is not None:
                 if existing.is_file() and not self._custom_environment():
                     return True, f"{release.version} requires 64-bit Python {required}."
@@ -1189,15 +1159,17 @@ class McpTab(QtWidgets.QWidget):
         if not executable:
             return (
                 False,
-                f"Install 64-bit Python {self.product.python} in Install Python, then refresh the choices here.",
+                "Install a 64-bit Python in Install Python, then refresh the choices here.",
             )
         return (
             True,
-            f"Requires 64-bit Python {self.product.python}. The selected release is checked before installation.",
+            "Release requirements are checked before installation.",
         )
 
     @staticmethod
     def _readable_python(specification):
+        if not specification:
+            return "(no version range declared)"
         bounds = list(SpecifierSet(specification))
         if all(bound.operator in (">=", ">", "<=", "<") for bound in bounds):
             lower = [bound for bound in bounds if bound.operator.startswith(">")]
@@ -1240,40 +1212,17 @@ class McpTab(QtWidgets.QWidget):
             self.installed_label.setText("Not installed")
             self.location_details.setText(str(error))
         compatible, hint = self._python_selection_state()
-        for spec in sorted(
-            {
-                str(SpecifierSet(self.product.python)),
-                (
-                    str(
-                        SpecifierSet(self._compatibility.release.requires_python)
-                        & SpecifierSet(self.product.python)
-                    )
-                    if self._compatibility
-                    else ""
-                ),
-            },
-            key=len,
-            reverse=True,
-        ):
-            if spec:
-                hint = hint.replace(spec, self._readable_python(spec))
         self.python_hint.setText(hint)
-        required = self.product.python
-        release_name = ""
         if self._compatibility is not None:
             release = self._compatibility.release
-            required = str(
-                SpecifierSet(required) & SpecifierSet(release.requires_python)
+            required = self._readable_python(release.requires_python)
+            self.python_support.setText(f"{required} · 64-bit · MCP {release.version}")
+        else:
+            self.python_support.setText(
+                "64-bit · Release requirements pending"
+                if self._compatibility_pending
+                else "64-bit · See product documentation"
             )
-            if (
-                not self._custom_environment()
-                and self._base_python() in self._manual_pythons
-            ):
-                required = release.requires_python
-            release_name = f" · MCP {release.version}"
-        self.python_support.setText(
-            f"{self._readable_python(required)} · 64-bit{release_name}"
-        )
         self.python_hint.setVisible(
             not compatible
             or self._compatibility_pending
@@ -1490,8 +1439,6 @@ class McpTab(QtWidgets.QWidget):
             custom=self._install_custom,
             upgrade=upgrade,
             allow_fallback=False,
-            enforce_catalog_python=self._custom_environment()
-            or self._base_python() not in self._manual_pythons,
         )
         if offline:
             source_path = self.wheelhouse_path.text().strip()
@@ -1904,9 +1851,9 @@ class McpTab(QtWidgets.QWidget):
 
     def _connection_changed(self, *_):
         self.client_hint.setText(
-            f"Start the HTTP server in Server settings before using this agent. APM must stay open."
+            f"Start the server on the Shared HTTP server tab. Keep APM open while clients are connected."
             if self._transport() == "http"
-            else "Your coding agent starts this MCP automatically. APM can be closed afterward."
+            else "Recommended for one IDE or agent. The client starts its own MCP process automatically."
         )
         self.profile_hint.setText(
             (

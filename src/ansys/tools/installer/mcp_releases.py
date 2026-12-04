@@ -55,8 +55,8 @@ class PythonInfo:
     bits: int
 
 
-def _requires_python(value, fallback):
-    result = value or fallback
+def _requires_python(value):
+    result = value or ""
     SpecifierSet(result)
     return result
 
@@ -82,7 +82,7 @@ def published_release(product, version=""):
         )
     return ReleaseInfo(
         resolved,
-        _requires_python(info.get("requires_python"), product.python),
+        _requires_python(info.get("requires_python")),
         f"{product.package}=={resolved}",
     )
 
@@ -101,7 +101,7 @@ def source_release(product, branch, requirement):
         raise ValueError("The Git source declares a different package name.")
     return ReleaseInfo(
         f"Git: {branch}",
-        _requires_python(project.get("requires-python"), product.python),
+        _requires_python(project.get("requires-python")),
         requirement,
     )
 
@@ -144,9 +144,7 @@ def wheelhouse_release(product, directory, version=""):
                 raise ValueError(
                     f"Wheel metadata does not match its filename: {path.name}"
                 )
-            requirements.add(
-                _requires_python(message.get("Requires-Python"), product.python)
-            )
+            requirements.add(_requires_python(message.get("Requires-Python")))
     # A release can contain platform wheels with different declarations. The
     # shared supported range is safe for every wheel the resolver might select.
     requires_python = str(SpecifierSet(",".join(sorted(requirements))))
@@ -183,11 +181,11 @@ def inspect_python(executable):
 
 
 def validate_python(info, product, release):
-    """Enforce both published release metadata and the documented product range."""
-    required = SpecifierSet(release.requires_python) & SpecifierSet(product.python)
+    """Enforce the selected release metadata and require a 64-bit interpreter."""
+    required = SpecifierSet(release.requires_python)
     if info.bits != 64 or Version(info.version) not in required:
         raise ValueError(
-            f"{product.name} {release.version} requires 64-bit Python {required}; "
+            f"{product.name} {release.version} requires 64-bit Python {required or '(no version range declared)'}; "
             f"the selected interpreter is Python {info.version} ({info.bits}-bit). "
             "Choose a supported Python in Create virtual environments or install one in Install Python."
         )
@@ -206,7 +204,7 @@ def compatible_python(product, release, preferred, candidates=()):
             errors.append(str(error))
     raise ValueError(
         f"No installed 64-bit Python satisfies {product.name} {release.version} "
-        f"({release.requires_python}; documented support {product.python}). "
+        f"({release.requires_python or 'no version range declared'}). "
         "Install a supported Python using Install Python, then retry."
         + (f"\n{errors[0]}" if errors else "")
     )

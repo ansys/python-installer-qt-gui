@@ -86,39 +86,7 @@ def test_yanked_or_wrong_package_cannot_be_selected(monkeypatch):
         releases.published_release(product)
 
 
-@pytest.mark.parametrize(
-    "key,version,supported",
-    [
-        ("pyaedt", "3.12.9", False),
-        ("pyaedt", "3.13.1", True),
-        ("pyaedt", "3.15.0", False),
-        ("pymechanical", "3.11.9", False),
-        ("pymechanical", "3.14.0", True),
-        ("pymechanical", "3.15.0", False),
-        ("pyfluent", "3.11.9", False),
-        ("pyfluent", "3.12.0", True),
-        ("pymapdl", "3.11.9", False),
-        ("pymapdl", "3.14.0", True),
-        ("pymapdl", "3.15.0", False),
-        ("pylumerical", "3.10.9", False),
-        ("pylumerical", "3.11.9", True),
-        ("pycfx", "3.11.9", False),
-        ("pycfx", "3.14.0", True),
-        ("pycfx", "3.15.0", False),
-    ],
-)
-def test_documented_python_ranges(key, version, supported):
-    product = PRODUCT_BY_KEY[key]
-    release = ReleaseInfo("1.0", ">=3.10,<4", "pkg==1.0")
-    info = PythonInfo("python", version, 64)
-    if supported:
-        assert releases.validate_python(info, product, release) == info
-    else:
-        with pytest.raises(ValueError, match="requires 64-bit Python"):
-            releases.validate_python(info, product, release)
-
-
-def test_selected_release_constraints_override_broader_product_baseline():
+def test_selected_release_constraints_control_python_compatibility():
     product = PRODUCT_BY_KEY["pyfluent"]
     release = ReleaseInfo("9.0", ">=3.13.4,!=3.13.5,<3.14", "pkg==9.0")
     for version in ("3.12.9", "3.13.3", "3.13.5", "3.14.0"):

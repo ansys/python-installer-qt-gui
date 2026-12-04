@@ -65,7 +65,9 @@ def discovered_environments(monkeypatch):
         mcp_backend,
         "published_release",
         lambda product, version="": ReleaseInfo(
-            version or "1.0", product.python, f"{product.package}=={version or '1.0'}"
+            version or "1.0",
+            ">=3.13" if product.key == "pyaedt" else ">=3.12",
+            f"{product.package}=={version or '1.0'}",
         ),
     )
 
@@ -541,11 +543,11 @@ def test_actions_stay_visible_with_logs_and_previews(tab, qtbot):
     tab.log_group.setChecked(True)
     for index, buttons in (
         (0, (tab.install_button, tab.save_button)),
-        (1, (tab.start_button, tab.server_save_button)),
-        (2, (tab.write_profile_button,)),
+        (1, (tab.write_profile_button,)),
+        (2, (tab.start_button, tab.server_save_button)),
     ):
         tab.pages.setCurrentIndex(index)
-        if index == 2:
+        if index == 1:
             tab.preview_section.show()
         qtbot.wait(20)
         assert tab.action_stack.currentIndex() == index

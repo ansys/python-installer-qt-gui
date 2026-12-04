@@ -87,16 +87,11 @@ def test_manual_python_uses_release_requirements_without_silent_fallback(
         "_installed_pythons",
         lambda: pytest.fail("Explicit Python must not be silently replaced"),
     )
-    with pytest.raises(ValueError, match="requires"):
-        backend.prepare_installation(
-            PRODUCTS[0], tmp_path / "target", python, allow_fallback=False
-        )
     plan = backend.prepare_installation(
         PRODUCTS[0],
         tmp_path / "target",
         python,
         allow_fallback=False,
-        enforce_catalog_python=False,
     )
     assert plan.interpreter == info and plan.creating_environment
     assert not any("--ignore-requires-python" in command for command in plan.commands)
@@ -111,7 +106,6 @@ def test_manual_python_uses_release_requirements_without_silent_fallback(
             tmp_path / "target",
             python,
             allow_fallback=False,
-            enforce_catalog_python=False,
         )
 
 

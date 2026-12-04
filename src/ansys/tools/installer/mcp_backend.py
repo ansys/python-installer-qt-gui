@@ -22,7 +22,7 @@
 
 """Installation plans and persistent settings independent of the Qt UI."""
 
-from dataclasses import dataclass, replace
+from dataclasses import dataclass
 from email.parser import Parser
 import json
 import os
@@ -243,7 +243,7 @@ def installation_commands(
         )
     if offline and "git+" in requirement:
         raise ValueError("Offline installation supports releases, not Git branches.")
-    release = release or ReleaseInfo("selected release", product.python, requirement)
+    release = release or ReleaseInfo("selected release", "", requirement)
     interpreter = validate_python(
         interpreter or inspect_python(probe_python), product, release
     )
@@ -317,7 +317,6 @@ def prepare_installation(
     extract_to=None,
     upgrade=False,
     allow_fallback=True,
-    enforce_catalog_python=True,
 ):
     """Resolve the requested release and supported Python before mutating an environment."""
     release, offline = resolve_release(
@@ -328,17 +327,12 @@ def prepare_installation(
         wheelhouse=wheelhouse,
         extract_to=extract_to,
     )
-    validation_product = (
-        product if enforce_catalog_python else replace(product, python="")
-    )
     root = Path(directory).expanduser().absolute()
     existing = python_executable(root)
     creating = not existing.is_file()
     if not creating:
         try:
-            interpreter = validate_python(
-                inspect_python(existing), validation_product, release
-            )
+            interpreter = validate_python(inspect_python(existing), product, release)
         except ValueError as error:
             raise ValueError(
                 f"{error}\nThis existing environment was preserved. Create a supported "
@@ -350,15 +344,15 @@ def prepare_installation(
         )
     else:
         try:
-            interpreter = compatible_python(validation_product, release, base_python)
+            interpreter = compatible_python(product, release, base_python)
         except ValueError:
             if not allow_fallback:
                 raise
             interpreter = compatible_python(
-                validation_product, release, base_python, _installed_pythons()
+                product, release, base_python, _installed_pythons()
             )
     commands = installation_commands(
-        validation_product,
+        product,
         root,
         interpreter.executable,
         release.requirement,

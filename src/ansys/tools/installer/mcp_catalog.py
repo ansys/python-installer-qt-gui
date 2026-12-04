@@ -36,7 +36,6 @@ class McpProduct:
     key: str
     name: str
     package: str
-    python: str
     description: str
     http_flags: tuple[str, str] | None = ("--http-host", "--http-port")
     connect_flag: str = ""
@@ -60,7 +59,6 @@ PRODUCTS = (
         "pyaedt",
         "PyAEDT MCP",
         "ansys-aedt-mcp",
-        ">=3.13,<3.15",
         "Electronics Desktop: HFSS, Maxwell, Icepak, Q3D and circuit workflows.",
         connect_flag="--connect",
         machine_flag="--machine",
@@ -70,7 +68,6 @@ PRODUCTS = (
         "pymechanical",
         "PyMechanical MCP",
         "ansys-mechanical-mcp",
-        ">=3.12,<3.15",
         "Mechanical: remote sessions, models, analyses, scripts and results.",
         connect_flag="--connect-on-startup",
         product_port=10000,
@@ -79,7 +76,6 @@ PRODUCTS = (
         "pyfluent",
         "PyFluent MCP",
         "ansys-fluent-mcp",
-        ">=3.12,<4",
         "Fluent: CFD solver sessions, setup, execution and post-processing.",
         http_flags=("--host", "--port"),
     ),
@@ -87,7 +83,6 @@ PRODUCTS = (
         "pymapdl",
         "PyMAPDL MCP",
         "ansys-mapdl-mcp",
-        ">=3.12,<3.15",
         "Mechanical APDL: sessions, modeling, solving, files and results.",
         connect_flag="--connect-on-startup",
         product_port=50052,
@@ -96,7 +91,6 @@ PRODUCTS = (
         "pylumerical",
         "PyLumerical MCP",
         "ansys-lumerical-mcp",
-        ">=3.11,<4",
         "Lumerical: FDTD, MODE, DEVICE and INTERCONNECT sessions. Stdio only.",
         http_flags=None,
     ),
@@ -104,7 +98,6 @@ PRODUCTS = (
         "pycfx",
         "PyCFX MCP",
         "ansys-cfx-mcp",
-        ">=3.12,<3.15",
         "CFX: solver sessions and CFD simulation workflows.",
         http_flags=("--host", "--port"),
     ),

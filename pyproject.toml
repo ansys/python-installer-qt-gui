@@ -38,7 +38,7 @@ dynamic = ["version"]
 [project.optional-dependencies]
 tests = [
     "tomlkit==0.13.3",
-    "packaging==26.3",
+    "packaging==26.4",
     "PyGithub==2.10.0",
     "appdirs==1.4.4",
     "requests==2.34.2",
@@ -54,12 +54,12 @@ doc = [
     "ansys-sphinx-theme==1.9.0",
     "sphinx-copybutton==0.5.2",
     "sphinx_design==0.6.1",
-    "sphinx_toolbox==4.3.1",
+    "sphinx_toolbox==4.4.0",
 ]
 freeze = [
     "tomlkit==0.13.3",
     "pyinstaller==6.22.3",
-    "packaging==26.3",
+    "packaging==26.4",
     "PyGithub==2.10.0",
     "appdirs==1.4.4",
     "requests==2.34.2",

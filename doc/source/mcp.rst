@@ -10,48 +10,17 @@ and later; the MCP environments need newer Python versions.
 Supported servers
 -----------------
 
-.. list-table:: Product launch contracts
-   :header-rows: 1
-   :widths: 22 28 22 28
+Use the **Documentation** link next to the selected product to find its
+current solver requirements and connection options. See the official documentation for
+`PyAEDT <https://aedt-mcp.docs.pyansys.com/>`_,
+`PyMechanical <https://mechanical-mcp.docs.pyansys.com/>`_,
+`PyFluent <https://fluent-mcp.docs.pyansys.com/>`_,
+`PyMAPDL <https://mapdl-mcp.docs.pyansys.com/>`_,
+`PyLumerical <https://lumerical-mcp.docs.pyansys.com/>`_, or
+`PyCFX <https://cfx-mcp.docs.pyansys.com/>`_.
 
-   * - Product
-     - Package
-     - Python baseline
-     - Transports
-   * - `PyAEDT MCP <https://github.com/ansys/pyaedt-mcp>`_
-     - ``ansys-aedt-mcp``
-     - 3.13–3.14
-     - Stdio, HTTP
-   * - `PyMechanical MCP <https://github.com/ansys/pymechanical-mcp>`_
-     - ``ansys-mechanical-mcp``
-     - 3.12–3.14
-     - Stdio, HTTP
-   * - `PyFluent MCP <https://github.com/ansys/pyfluent-mcp>`_
-     - ``ansys-fluent-mcp``
-     - 3.12+
-     - Stdio, HTTP
-   * - `PyMAPDL MCP <https://github.com/ansys/pymapdl-mcp>`_
-     - ``ansys-mapdl-mcp``
-     - 3.12–3.14
-     - Stdio, HTTP
-   * - `PyLumerical MCP <https://github.com/ansys/pylumerical-mcp>`_
-     - ``ansys-lumerical-mcp``
-     - 3.11+
-     - Stdio
-   * - `PyCFX MCP <https://github.com/ansys/pycfx-mcp>`_
-     - ``ansys-cfx-mcp``
-     - 3.12–3.14
-     - Stdio, HTTP
-
-These ranges follow the official installation guides and package declarations.
-Before installation, the manager checks the exact release's ``Requires-Python``
-metadata against the selected interpreter and the documented product range.
-Git installations read ``requires-python`` from the selected branch or tag;
-offline installations read the selected wheel's metadata. For example,
-PyLumerical 0.1.0 supports Python 3.11, while current development requires
-Python 3.12. Pip also validates the requirements of all dependencies.
-``ansys-common-mcp`` is a framework dependency installed by the product
-packages, rather than a separate solver server in the catalog.
+APM reads Python requirements from the selected PyPI release, Git source, or
+offline wheel. The installer also checks the requirements of all dependencies.
 
 Ansys products and appropriate licenses must be installed or accessible
 separately. Consult each server's setup guide for supported solver versions,
@@ -62,7 +31,7 @@ Install a server
 ----------------
 
 #. Install a compatible 64-bit Python using **Install Python**, or use an
-   existing installation. Python 3.13 is a useful common baseline.
+   existing installation. APM shows the requirements of the selected release.
 #. Select a product in **PyAnsys MCPs**, then open **Installation**.
 #. Under **Python environment**, keep **Dedicated environment (recommended)**
    and use **Select Python version**, the same dropdown used by
@@ -105,11 +74,8 @@ Returning to this tab reuses the choices already discovered by the other APM
 tabs. **Refresh** scans in the background without blocking navigation. Use
 **Other locations and details** to add a Python executable or an environment
 outside the configured search folders, or to inspect the full environment path.
-Manually added Python interpreters remain visible even outside the documented
-product range. For those explicit selections, the release's own ``Requires-Python``
-metadata and the 64-bit requirement still apply. APM never silently replaces
-an explicit interpreter with another Python. A release that requires Python
-3.12 cannot be installed on Python 3.9 through this option.
+Manually added interpreters remain visible. All selections must meet the
+release's Python requirements and use a 64-bit interpreter.
 
 Existing incompatible environments are preserved; create a supported
 environment in **Create virtual environments** and select it here.
@@ -134,9 +100,9 @@ wheelhouse; the manager does not contact PyPI.
 Connect a coding agent
 ----------------------
 
-For one local coding agent, use **stdio**. The agent starts the installed
+For one IDE or coding agent, open **IDE and agent setup** and keep\n**Automatic (stdio)** selected. The agent starts the installed
 MCP console script directly. The manager does not need to remain open.
-For shared HTTP access, use **Start HTTP server** under **Server settings**.
+For shared HTTP access, use **Start HTTP server** under **Shared HTTP server**.
 The manager binds to ``127.0.0.1`` and waits for an MCP initialize response
 before reporting readiness. Its servers stop when the manager exits.
 
@@ -146,7 +112,7 @@ when connecting on startup is enabled. Less common options are under
 **Advanced launch settings**, with separate sections for product options,
 additional arguments, and environment variables. Server actions stay visible
 when scrolling or viewing the activity log. PyLumerical instead shows its
-automatic stdio connection and a shortcut to **Coding agents**.
+automatic stdio connection and a shortcut to **IDE and agent setup**.
 
 HTTP transport ports are distinct from Ansys solver connection ports.
 PyAEDT, PyMechanical, and PyMAPDL expose solver connection fields. PyAEDT also
@@ -167,7 +133,7 @@ Environment overrides are a JSON object of string names and values. They are
 passed to manager-owned HTTP processes and included in stdio client profiles.
 Settings, profiles and backups store these values as plain text.
 
-Under **Coding agents**, select VS Code, the Copilot command-line tool, Claude Desktop,
+Under **IDE and agent setup**, select VS Code, the Copilot command-line tool, Claude Desktop,
 Cursor, Codex, or OpenCode. Review the destination path. VS Code defaults to
 the current Copilot harness and its personal ``~/.copilot/mcp-config.json``,
 respecting ``COPILOT_HOME``. **Choose workspace** selects a project
@@ -235,25 +201,13 @@ transports and client interoperability before extending the catalog and tests.
 ``mcp_releases`` resolves exact releases and validates interpreter versions
 against their metadata before installation.
 
-The command contracts were cross-checked against the official
-`PyAEDT <https://aedt-mcp.docs.pyansys.com/version/stable/getting_started/installation.html>`_,
-`PyMechanical <https://mechanical-mcp.docs.pyansys.com/version/stable/getting_started/installation.html>`_,
-`PyFluent <https://fluent-mcp.docs.pyansys.com/version/stable/getting_started/ide_configuration.html>`_,
-`PyMAPDL <https://mapdl-mcp.docs.pyansys.com/version/stable/getting_started/ide_configuration.html>`_,
-`PyLumerical <https://lumerical-mcp.docs.pyansys.com/version/stable/getting_started/installation.html>`_,
-and `PyCFX <https://cfx-mcp.docs.pyansys.com/version/stable/getting_started/ide_configuration.html>`_
-guides. Stable documentation can lag a release: for example, Fluent 0.9 installs
-its solver backend as a dependency, although the older stable installation
-guide still lists a separate extra. Published package metadata determines the
-actual installation requirements.
-
 The automated suite exercises installation using a small offline wheel,
 profile preservation, product-specific arguments, settings, real subprocesses,
 cancellation, and protocol readiness. CI runs on Windows and Ubuntu 22.04/24.04,
 with container tests on CentOS Stream 9 and Fedora 40. Reproduce the latter with
 ``scripts/mcp-validation.Dockerfile``.
 
-For opt-in testing against published packages, run:
+CI runs a separate Windows smoke test against the published packages. To\nreproduce it locally, run:
 
 .. code-block:: console
 
