@@ -14,4 +14,10 @@ Synopsys
 synopsys
 Untar
 Windows
+MCPs
+conda
+Flet
+subprocesses
 zlib
+coreutils
+Pythonic

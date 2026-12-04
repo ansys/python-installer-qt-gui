@@ -33,7 +33,7 @@ updates:
         patterns:
           - "*"
 
-  - package-ecosystem: "weekly"
+  - package-ecosystem: "pre-commit"
     directory: "/"
     schedule:
       interval: "weekly"
