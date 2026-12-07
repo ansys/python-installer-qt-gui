@@ -335,9 +335,7 @@ jobs:
       - name: Update and Install development tools - Centos
         if: contains(matrix.os, 'centos')
         run: |
-          # Use the official CDN to avoid slow mirrors selected by the metalink.
-          sed -i 's|^metalink=|#metalink=|; s|^#baseurl=http://mirror.stream.centos.org/|baseurl=https://mirror.stream.centos.org/|' \
-            /etc/yum.repos.d/centos.repo /etc/yum.repos.d/centos-addons.repo
+          sh scripts/ci-centos-repos.sh
           yum update -y
           yum groupinstall "Development Tools" -y
           yum install python3.12 python3.12-pip -y
