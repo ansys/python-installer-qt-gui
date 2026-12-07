@@ -66,6 +66,8 @@ else:
 
 def launch_options(environment, product):
     """Return parser metadata for this installed release, using a hidden subprocess."""
+    if product.is_bundle:
+        raise ValueError("Select an individual server from this metapackage.")
     if product.key == "pylumerical":
         return []  # Its FastMCP entry point does not parse command-line arguments.
     process = subprocess.run(
@@ -75,7 +77,7 @@ def launch_options(environment, product):
             "-c",
             _INSPECT,
             product.package,
-            product.package,
+            product.launcher,
         ],
         capture_output=True,
         text=True,

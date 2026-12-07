@@ -41,6 +41,13 @@ class McpProduct:
     connect_flag: str = ""
     machine_flag: str = "--ip"
     product_port: int = 0
+    console_script: str = ""
+    is_bundle: bool = False
+
+    @property
+    def launcher(self):
+        """Return the published console-script name, if the package runs a server."""
+        return None if self.is_bundle else self.console_script or self.package
 
     @property
     def repository(self):
@@ -50,6 +57,10 @@ class McpProduct:
     @property
     def documentation(self):
         """Return the official installation guide used to verify this contract."""
+        if self.is_bundle:
+            return "https://pypi.org/project/pyansys-mcp/"
+        if self.key == "pyansys-geometry":
+            return "https://geometry-mcp.docs.pyansys.com/"
         product = self.package.removeprefix("ansys-").removesuffix("-mcp")
         return f"https://{product}-mcp.docs.pyansys.com/version/stable/getting_started/installation.html"
 
@@ -100,6 +111,21 @@ PRODUCTS = (
         "ansys-cfx-mcp",
         "CFX: solver sessions and CFD simulation workflows.",
         http_flags=("--host", "--port"),
+    ),
+    McpProduct(
+        "pyansys-geometry",
+        "PyAnsys Geometry MCP",
+        "ansys-geometry-mcp",
+        "Geometry: create, inspect, and modify CAD models.",
+        console_script="pyansys-geometry-mcp",
+    ),
+    McpProduct(
+        "pyansys",
+        "PyAnsys MCP (metapackage)",
+        "pyansys-mcp",
+        "Install a bundle of MCP servers at versions selected by the metapackage.",
+        http_flags=None,
+        is_bundle=True,
     ),
 )
 

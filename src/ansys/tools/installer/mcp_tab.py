@@ -40,7 +40,9 @@ from ansys.tools.installer.mcp_backend import (
     available_versions,
     console_executable,
     environment_base_python,
+    installed_bundle_members,
     installed_version,
+    managed_by_bundle,
     managed_environment,
     package_requirement,
     prepare_installation,
@@ -467,6 +469,13 @@ class McpTab(QtWidgets.QWidget):
         self.install_button = self._button("Install MCP", lambda: self._install(True))
         self.install_button.setProperty("primary", True)
         buttons.addWidget(self.install_button)
+        self.bundle_server = self._compact_combo(QtWidgets.QComboBox())
+        self.bundle_server.setAccessibleName("Bundled server")
+        self.setup_client_button = self._button(
+            "Set up IDE or agent", self._open_ide_setup
+        )
+        buttons.insertWidget(1, self.bundle_server, 1)
+        buttons.insertWidget(2, self.setup_client_button)
         self.environment_mode.currentIndexChanged.connect(self._options_changed)
         for combo in (self.python_select, self.environment_select):
             combo.currentIndexChanged.connect(self._options_changed)
@@ -1194,11 +1203,19 @@ class McpTab(QtWidgets.QWidget):
         server = self.servers[product.key]
         busy = self.queue.active or self._preparing
         environment_busy, installed, managed_exists = False, False, False
+        bundle_managed = False
+        members = ()
         try:
             root = self.environment
             environment_busy = self.environment_in_use(root)
             version = installed_version(root, product)
-            installed = console_executable(root, product).is_file() and bool(version)
+            installed = bool(version) and (
+                product.is_bundle or console_executable(root, product).is_file()
+            )
+            if product.is_bundle and installed:
+                members = installed_bundle_members(root, product)
+            elif not product.is_bundle:
+                bundle_managed = managed_by_bundle(root, product)
             managed_exists = (
                 not self._custom_environment() and python_executable(root).is_file()
             )
@@ -1233,9 +1250,23 @@ class McpTab(QtWidgets.QWidget):
             )
         )
         self.product_select.setEnabled(not busy)
+        self.pages.setTabVisible(1, not product.is_bundle)
+        self.pages.setTabVisible(2, not product.is_bundle)
+        self._refresh_ide_setup(installed, members, busy)
         self.install_options.setEnabled(not busy and not server.active)
-        self.install_button.setText("Update / repair" if installed else "Install MCP")
-        self.install_button.setEnabled(not busy and not environment_busy and compatible)
+        self.install_button.setText(
+            "Update / repair"
+            if installed
+            else "Install bundle" if product.is_bundle else "Install MCP"
+        )
+        self.install_button.setEnabled(
+            not busy and not environment_busy and compatible and not bundle_managed
+        )
+        self.install_button.setToolTip(
+            "Update or repair this server from PyAnsys MCP (metapackage)."
+            if bundle_managed
+            else ""
+        )
         self.cancel_button.setVisible(busy)
         self.cancel_button.setEnabled(busy)
         self.save_button.setEnabled(not busy)
@@ -1300,6 +1331,39 @@ class McpTab(QtWidgets.QWidget):
             if self._profile_preview is None
             else "Save the reviewed configuration and create a backup."
         )
+
+    def _refresh_ide_setup(self, installed, members, busy):
+        selected = self.bundle_server.currentData()
+        keys = [member.key for member in members]
+        if keys != [
+            self.bundle_server.itemData(i) for i in range(self.bundle_server.count())
+        ]:
+            self.bundle_server.clear()
+            for member in members:
+                self.bundle_server.addItem(member.name, member.key)
+            index = self.bundle_server.findData(selected)
+            self.bundle_server.setCurrentIndex(max(0, index))
+        self.bundle_server.setVisible(bool(members))
+        self.bundle_server.setEnabled(not busy)
+        self.setup_client_button.setVisible(
+            installed and (not self.product.is_bundle or bool(members))
+        )
+        self.setup_client_button.setEnabled(not busy)
+
+    def _open_ide_setup(self):
+        if self.product.is_bundle:
+            root = self.environment
+            key = self.bundle_server.currentData()
+            members = installed_bundle_members(root, self.product)
+            member = next((product for product in members if product.key == key), None)
+            if member is None:
+                raise ValueError("Install the bundle and choose an installed server.")
+            self.product_select.setCurrentIndex(PRODUCTS.index(member))
+            if self.product != member:
+                return
+            self.select_environment(root)
+        self.transport.setCurrentIndex(self.transport.findData("stdio"))
+        self.pages.setCurrentIndex(1)
 
     def _browse_python(self):
         filename, _ = QtWidgets.QFileDialog.getOpenFileName(
@@ -1422,6 +1486,10 @@ class McpTab(QtWidgets.QWidget):
             raise ValueError("Wait for the current installation to finish.")
         if self.environment_in_use(self.environment):
             raise ValueError("Stop the server before modifying its environment.")
+        if managed_by_bundle(self.environment, self.product):
+            raise ValueError(
+                "Update or repair this server from PyAnsys MCP (metapackage)."
+            )
         offline = self.source.currentData() == "offline"
         source = "release" if offline else self.source.currentData()
         version = self._version()
@@ -1516,15 +1584,19 @@ class McpTab(QtWidgets.QWidget):
         self._cleanup_wheelhouse()
         if (
             success
+            and not self._install_product.is_bundle
             and not console_executable(
                 self._install_root, self._install_product
             ).is_file()
         ):
             success = False
             message = "Package command was not found after installation. See the log."
-        if success and not self._install_release.version.startswith("Git:"):
+        if success:
             actual = installed_version(self._install_root, self._install_product)
-            if actual != self._install_release.version:
+            if actual is None or (
+                not self._install_release.version.startswith("Git:")
+                and actual != self._install_release.version
+            ):
                 success = False
                 message = f"Expected {self._install_release.version}, but found {actual}. Installation was not verified."
             else:
@@ -1600,6 +1672,8 @@ class McpTab(QtWidgets.QWidget):
             return None
 
     def _load_launch_options(self):
+        if self.product.is_bundle:
+            return
         signature = self._launch_signature()
         if not signature or not signature[2]:
             self.launch_hint.setText(
@@ -1642,6 +1716,7 @@ class McpTab(QtWidgets.QWidget):
             "--transport",
             "--http-host",
             "--http-port",
+            "--http-path",
             "--host",
             "--connect",
             "--connect-on-startup",
@@ -1912,6 +1987,8 @@ class McpTab(QtWidgets.QWidget):
             self.status.clear()
 
     def _preview_profile(self):
+        if self.product.is_bundle:
+            raise ValueError("Select a bundled server to configure your IDE or agent.")
         if self.queue.active or self._preparing:
             raise ValueError(
                 "Wait for installation to finish before configuring a client."

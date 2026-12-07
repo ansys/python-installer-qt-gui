@@ -79,6 +79,7 @@ def _profile_keys(servers, product):
             product.key,
             f"{product.key}-mcp",
             product.package,
+            product.launcher,
             product.package.removeprefix("ansys-"),
         )
     }
@@ -99,7 +100,7 @@ def _profile_keys(servers, product):
         launcher = any(
             isinstance(token, str)
             and token.replace("\\", "/").rsplit("/", 1)[-1].removesuffix(".exe")
-            == product.package
+            in (product.package, product.launcher)
             for token in argv
         )
         module_launch = any(
@@ -171,6 +172,8 @@ def render_profile(
     environment=None,
 ):
     """Merge a single product while preserving other servers and user preferences."""
+    if product.is_bundle:
+        raise ValueError("Select an individual server from this metapackage.")
     if client not in CLIENTS:
         raise ValueError("Unknown MCP client.")
     if transport not in ("stdio", "http"):

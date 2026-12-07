@@ -111,7 +111,10 @@ def test_manual_python_uses_release_requirements_without_silent_fallback(
 
 @pytest.mark.parametrize("product", PRODUCTS, ids=lambda product: product.key)
 def test_launch_contract(product):
-    if product.key == "pylumerical":
+    if product.is_bundle:
+        with pytest.raises(ValueError, match="individual server"):
+            backend.server_arguments(product)
+    elif product.key == "pylumerical":
         assert backend.server_arguments(product) == []
         with pytest.raises(ValueError, match="stdio only"):
             backend.server_arguments(product, "http")
@@ -133,7 +136,13 @@ def test_launch_contract(product):
 
 
 @pytest.mark.parametrize(
-    "extra", [["--transport=http"], ["--http-port", "9"], ["--host=0.0.0.0"]]
+    "extra",
+    [
+        ["--transport=http"],
+        ["--http-port", "9"],
+        ["--host=0.0.0.0"],
+        ["--http-path=/other"],
+    ],
 )
 def test_transport_cannot_be_overridden(extra):
     with pytest.raises(ValueError):

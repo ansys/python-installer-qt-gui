@@ -21,6 +21,7 @@ from PySide6 import QtWidgets
 
 from ansys.tools.installer.mcp_backend import (
     console_executable,
+    installed_bundle_members,
     installed_version,
 )
 from ansys.tools.installer.mcp_catalog import PRODUCTS
@@ -116,6 +117,67 @@ def stdio_probe(executable, arguments, timeout=90):
         process.stderr.close()
 
 
+def _probe_ide_profile(tab, workspace):
+    """Save a VS Code workspace profile and launch the selected entry over stdio."""
+    tab.client.setCurrentText("VS Code")
+    tab.vscode_format.setCurrentIndex(0)
+    path = workspace / ".mcp.json"
+    tab.profile_path.setText(str(path))
+    original = path.read_text(encoding="utf-8") if path.exists() else None
+    tab._review_or_write_profile()
+    if (path.read_text(encoding="utf-8") if path.exists() else None) != original:
+        raise RuntimeError("Review modified the configuration before it was saved.")
+    tab._review_or_write_profile()
+    entry = json.loads(path.read_text(encoding="utf-8"))["mcpServers"][
+        f"{tab.product.key}-mcp"
+    ]
+    if entry["type"] != "stdio" or Path(entry["command"]) != console_executable(
+        tab.environment, tab.product
+    ):
+        raise RuntimeError(
+            "IDE setup did not save the selected server's stdio command."
+        )
+    if tab.servers[tab.product.key].active:
+        raise RuntimeError("IDE setup unexpectedly started a shared HTTP server.")
+    return stdio_probe(entry["command"], entry["args"])
+
+
+def _probe_server(tab, app, workspace):
+    product = tab.product
+    result = {}
+    tab._load_launch_options()
+    deadline = time.monotonic() + 60
+    while tab._launch_context != tab._launch_signature():
+        app.processEvents()
+        if time.monotonic() > deadline:
+            raise RuntimeError(tab.launch_hint.text())
+        time.sleep(0.01)
+    result["launch_options"] = [option["flags"][0] for option in tab._launch_schema]
+    result["stdio"] = _probe_ide_profile(tab, workspace)
+    if product.http_flags:
+        with socket.socket() as probe:
+            probe.bind(("127.0.0.1", 0))
+            port = probe.getsockname()[1]
+        tab.http_port.setValue(port)
+        tab._start_server()
+        server = tab.servers[product.key]
+        deadline = time.monotonic() + 70
+        while (
+            server.active
+            and not server.state.startswith("Ready:")
+            and time.monotonic() < deadline
+        ):
+            app.processEvents()
+            time.sleep(0.01)
+        if not server.state.startswith("Ready:"):
+            raise RuntimeError(server.state + "\n" + tab.log.toPlainText()[-10000:])
+        result["http"] = "initialize passed"
+        server.shutdown()
+    else:
+        result["http"] = "unsupported by product launcher"
+    return result
+
+
 def main():
     """Run the requested products through installation and protocol validation."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -153,41 +215,29 @@ def main():
                             tab.status.text() + "\n" + tab.log.toPlainText()[-12000:]
                         )
                 result["version"] = installed_version(tab.environment, product)
-                tab._load_launch_options()
-                deadline = time.monotonic() + 60
-                while tab._launch_context != tab._launch_signature():
-                    app.processEvents()
-                    if time.monotonic() > deadline:
-                        raise RuntimeError(tab.launch_hint.text())
-                    time.sleep(0.01)
-                result["launch_options"] = [
-                    option["flags"][0] for option in tab._launch_schema
-                ]
-                command = console_executable(tab.environment, product)
-                result["stdio"] = stdio_probe(command, tab._arguments("stdio"))
-                if product.http_flags:
-                    with socket.socket() as probe:
-                        probe.bind(("127.0.0.1", 0))
-                        port = probe.getsockname()[1]
-                    tab.http_port.setValue(port)
-                    tab._start_server()
-                    server = tab.servers[product.key]
-                    deadline = time.monotonic() + 70
-                    while (
-                        server.active
-                        and not server.state.startswith("Ready:")
-                        and time.monotonic() < deadline
-                    ):
-                        app.processEvents()
-                        time.sleep(0.01)
-                    if not server.state.startswith("Ready:"):
-                        raise RuntimeError(
-                            server.state + "\n" + tab.log.toPlainText()[-10000:]
+                workspace = args.root.absolute() / "ide-workspace"
+                if product.is_bundle:
+                    bundle_root = tab.environment
+                    members = installed_bundle_members(bundle_root, product)
+                    if not members:
+                        raise RuntimeError("No bundled server launchers found.")
+                    result["servers"] = {}
+                    for member in members:
+                        tab.product_select.setCurrentIndex(index)
+                        tab.bundle_server.setCurrentIndex(
+                            tab.bundle_server.findData(member.key)
                         )
-                    result["http"] = "initialize passed"
-                    server.shutdown()
+                        tab._open_ide_setup()
+                        if tab.product != member or tab.environment != bundle_root:
+                            raise RuntimeError(
+                                "Bundle setup did not select the requested server and environment."
+                            )
+                        result["servers"][member.key] = _probe_ide_profile(
+                            tab, workspace / product.key
+                        )
                 else:
-                    result["http"] = "unsupported by product launcher"
+                    tab._open_ide_setup()
+                    result.update(_probe_server(tab, app, workspace / product.key))
                 result["passed"] = True
                 print(json.dumps(result), flush=True)
             except Exception as error:

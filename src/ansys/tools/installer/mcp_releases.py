@@ -90,7 +90,7 @@ def published_release(product, version=""):
 def source_release(product, branch, requirement):
     """Read the Python declaration from the selected official Git source."""
     response = requests.get(
-        f"https://api.github.com/repos/ansys/{product.key}-mcp/contents/pyproject.toml",
+        f"https://api.github.com/repos/{product.repository.removeprefix('https://github.com/')}/contents/pyproject.toml",
         params={"ref": branch},
         headers={"Accept": "application/vnd.github.raw+json"},
         timeout=20,

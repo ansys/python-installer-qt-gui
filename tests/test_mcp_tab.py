@@ -305,6 +305,51 @@ def _wheel(directory, version="0.0.0", requires_python=">=3.12"):
             archive.writestr(path, content)
 
 
+def test_bundle_setup_uses_the_selected_members_launcher(tab):
+    _select(tab, "pyansys")
+    assert tab.pages.currentIndex() == 0
+    assert not tab.pages.isTabVisible(1)
+    assert not tab.pages.isTabVisible(2)
+    root = tab.environment
+    site = root / "Lib" / "site-packages"
+    for name, extra in (
+        ("pyansys_mcp", "Requires-Dist: ansys-mechanical-mcp==0.3.0\n"),
+        ("ansys_mechanical_mcp", ""),
+        ("ansys_geometry_mcp", ""),
+    ):
+        folder = site / f"{name}-0.3.0.dist-info"
+        folder.mkdir(parents=True)
+        (folder / "METADATA").write_text("Version: 0.3.0\n" + extra, encoding="utf-8")
+    for key in ("pymechanical", "pyansys-geometry"):
+        executable = console_executable(root, PRODUCT_BY_KEY[key])
+        executable.parent.mkdir(parents=True, exist_ok=True)
+        executable.touch()
+    tab._refresh()
+    assert tab.installed_label.text() == "Installed · 0.3.0"
+    assert not tab.setup_client_button.isHidden()
+    assert tab.bundle_server.count() == 1
+    tab.setup_client_button.click()
+    assert tab.product == PRODUCT_BY_KEY["pymechanical"]
+    assert tab.environment == root
+    assert tab.pages.tabText(tab.pages.currentIndex()) == "IDE and agent setup"
+    assert tab._transport() == "stdio"
+    assert not tab.servers[tab.product.key].active
+    assert not tab.install_button.isEnabled()
+    with pytest.raises(ValueError, match="from PyAnsys MCP"):
+        tab._install(upgrade=True)
+
+
+def test_geometry_uses_the_released_launcher_name(tab):
+    _select(tab, "pyansys-geometry")
+    geometry = tab.product
+    assert geometry.package == "ansys-geometry-mcp"
+    assert geometry.repository.endswith("/pyansys-geometry-mcp")
+    assert (
+        console_executable(tab.environment, geometry, windows=True).name
+        == "pyansys-geometry-mcp.exe"
+    )
+
+
 @pytest.mark.skipif(
     sys.version_info < (3, 12),
     reason="MCPs require a separate Python 3.12+ interpreter",

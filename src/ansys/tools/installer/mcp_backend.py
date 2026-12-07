@@ -31,9 +31,12 @@ import re
 import tempfile
 import zipfile
 
+from packaging.requirements import Requirement
+from packaging.utils import canonicalize_name
 from packaging.version import Version
 import requests
 
+from ansys.tools.installer.mcp_catalog import PRODUCT_BY_KEY, PRODUCTS
 from ansys.tools.installer.mcp_releases import (
     PythonInfo,
     ReleaseInfo,
@@ -100,12 +103,16 @@ def python_executable(directory, windows=None):
 
 def console_executable(directory, product, windows=None):
     """Return the installed console script without resolving venv symlinks."""
+    if product.launcher is None:
+        raise ValueError(
+            f"{product.name} installs several servers and has no launcher."
+        )
     windows = os.name == "nt" if windows is None else windows
     root = Path(directory).expanduser().absolute()
     return (
         root
         / ("Scripts" if windows else "bin")
-        / (product.package + (".exe" if windows else ""))
+        / (product.launcher + (".exe" if windows else ""))
     )
 
 
@@ -164,8 +171,7 @@ def environment_base_python(directory):
     return str(Path(executable).expanduser().absolute()) if executable else ""
 
 
-def installed_version(directory, product):
-    """Read distribution metadata without importing the MCP or its solver."""
+def _installed_metadata(directory, product):
     root = Path(directory)
     paths = [root / "Lib" / "site-packages"]
     paths.extend(root.glob("lib*/python*/site-packages"))
@@ -174,8 +180,52 @@ def installed_version(directory, product):
         for metadata in site.glob(f"{name}-*.dist-info/METADATA"):
             message = Parser().parsestr(metadata.read_text(encoding="utf-8"))
             if message.get("Version"):
-                return message["Version"]
-    return None
+                return message
+
+
+def installed_version(directory, product):
+    """Read distribution metadata without importing the MCP or its solver."""
+    metadata = _installed_metadata(directory, product)
+    return metadata["Version"] if metadata is not None else None
+
+
+def _bundle_requirements(directory, bundle):
+    metadata = _installed_metadata(directory, bundle)
+    return (
+        tuple(Requirement(value) for value in metadata.get_all("Requires-Dist", []))
+        if metadata is not None
+        else ()
+    )
+
+
+def managed_by_bundle(directory, product):
+    """Check whether the installed PyAnsys MCP bundle manages this server."""
+    name = canonicalize_name(product.package)
+    return any(
+        canonicalize_name(requirement.name) == name
+        for requirement in _bundle_requirements(directory, PRODUCT_BY_KEY["pyansys"])
+    )
+
+
+def installed_bundle_members(directory, bundle):
+    """Find the supported servers actually installed by this metapackage."""
+    requirements = {
+        canonicalize_name(requirement.name): requirement.specifier
+        for requirement in _bundle_requirements(directory, bundle)
+    }
+    members = []
+    for product in PRODUCTS:
+        specifier = requirements.get(canonicalize_name(product.package))
+        if not product.launcher or specifier is None:
+            continue
+        version = installed_version(directory, product)
+        if (
+            version
+            and version in specifier
+            and console_executable(directory, product).is_file()
+        ):
+            members.append(product)
+    return tuple(members)
 
 
 def package_requirement(product, source="release", version="", branch="main"):
@@ -393,7 +443,7 @@ def resolve_release(
 def available_versions(product, wheelhouse=None):
     """Fetch non-yanked stable versions with a bounded, verified HTTPS request."""
     if wheelhouse is not None:
-        from packaging.utils import canonicalize_name, parse_wheel_filename
+        from packaging.utils import parse_wheel_filename
 
         path = Path(wheelhouse)
         if path.is_dir():
@@ -432,9 +482,11 @@ def available_versions(product, wheelhouse=None):
 
 def server_arguments(product, transport="stdio", port=8080, extra=()):
     """Build product-specific CLI arguments, keeping transport flags unambiguous."""
+    if product.is_bundle:
+        raise ValueError("Select an individual server from this metapackage.")
     if transport not in ("stdio", "http"):
         raise ValueError("Unknown MCP transport.")
-    reserved = {"--transport", "--http-host", "--http-port"}
+    reserved = {"--transport", "--http-host", "--http-port", "--http-path"}
     if product.http_flags == ("--host", "--port"):
         reserved.update(product.http_flags)
     if any(argument.split("=", 1)[0] in reserved for argument in extra):

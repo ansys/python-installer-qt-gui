@@ -16,8 +16,9 @@ current solver requirements and connection options. See the official documentati
 `PyMechanical <https://mechanical-mcp.docs.pyansys.com/>`_,
 `PyFluent <https://fluent-mcp.docs.pyansys.com/>`_,
 `PyMAPDL <https://mapdl-mcp.docs.pyansys.com/>`_,
-`PyLumerical <https://lumerical-mcp.docs.pyansys.com/>`_, or
-`PyCFX <https://cfx-mcp.docs.pyansys.com/>`_.
+`PyLumerical <https://lumerical-mcp.docs.pyansys.com/>`_,
+`PyCFX <https://cfx-mcp.docs.pyansys.com/>`_, or
+`PyAnsys Geometry <https://geometry-mcp.docs.pyansys.com/>`_.
 
 APM reads Python requirements from the selected PyPI release, Git source, or
 offline wheel. The installer also checks the requirements of all dependencies.
@@ -97,8 +98,23 @@ The version dropdown automatically lists versions found in the selected folder
 or ZIP. In offline mode, **Latest** means the newest stable MCP wheel in the selected
 wheelhouse; the manager does not contact PyPI.
 
+Install the PyAnsys MCP bundle
+------------------------------
+
+Select **PyAnsys MCP (metapackage)** and install it into a dedicated environment
+to get the server versions specified by that release. The bundle has no server
+of its own. After installation, choose a bundled server beside **Set up IDE or
+agent**. APM opens the selected server in the same environment, ready to
+configure for your IDE. Update or repair bundled servers from the metapackage
+installation page. See the
+`PyAnsys MCP package page <https://pypi.org/project/pyansys-mcp/>`_ for details.
+Servers installed individually remain available in their own environments.
+
 Connect a coding agent
 ----------------------
+
+After installing a server, select **Set up IDE or agent** to go directly
+to its configuration. The IDE starts the server when it needs it.
 
 For one IDE or coding agent, open **IDE and agent setup** and keep\n**Automatic (stdio)** selected. The agent starts the installed
 MCP console script directly. The manager does not need to remain open.
