@@ -8,6 +8,9 @@ COPY --from=uv /uv /usr/local/bin/uv
 RUN if [ -f /etc/fedora-release ] && grep -q 'release 40 ' /etc/fedora-release; then \
       sed -i 's|^metalink=|#metalink=|; s|^#baseurl=http://download.example/pub/fedora/linux/|baseurl=https://archives.fedoraproject.org/pub/archive/fedora/linux/|' \
         /etc/yum.repos.d/fedora.repo /etc/yum.repos.d/fedora-updates.repo; \
+    elif [ -f /etc/centos-release ] && grep -q '^CentOS Stream release 9' /etc/centos-release; then \
+      sed -i 's|^metalink=|#metalink=|; s|^#baseurl=http://mirror.stream.centos.org/|baseurl=https://mirror.stream.centos.org/|' \
+        /etc/yum.repos.d/centos.repo /etc/yum.repos.d/centos-addons.repo; \
     fi
 RUN if command -v apt-get >/dev/null; then \
       apt-get update && apt-get install -y --no-install-recommends \
