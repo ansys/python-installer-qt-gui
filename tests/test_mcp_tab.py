@@ -348,6 +348,17 @@ def test_geometry_uses_the_released_launcher_name(tab):
         console_executable(tab.environment, geometry, windows=True).name
         == "pyansys-geometry-mcp.exe"
     )
+    assert tab._arguments("stdio") == ["--transport", "stdio"]
+    tab.connect.setChecked(True)
+    tab.machine.setText("geometry.example.test")
+    tab.solver_port.setValue(50052)
+    assert tab._arguments("http")[-5:] == [
+        "--connect-to-existing-service",
+        "--geometry-host",
+        "geometry.example.test",
+        "--geometry-port",
+        "50052",
+    ]
 
 
 @pytest.mark.skipif(

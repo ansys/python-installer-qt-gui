@@ -527,10 +527,10 @@ class McpTab(QtWidgets.QWidget):
         self.solver_fields = QtWidgets.QWidget()
         solver_form = self._form(QtWidgets.QVBoxLayout(self.solver_fields))
         self.machine = QtWidgets.QLineEdit("127.0.0.1")
-        solver_form.addRow("Solver host", self.machine)
+        solver_form.addRow("Host", self.machine)
         self.solver_port = QtWidgets.QSpinBox()
         self.solver_port.setRange(1, 65535)
-        solver_form.addRow("Solver port", self.solver_port)
+        solver_form.addRow("Port", self.solver_port)
         solver.addWidget(self.solver_fields)
         self.server_advanced_toggle, self.server_advanced, advanced = self._fold(
             "Advanced launch settings", options
@@ -1304,6 +1304,15 @@ class McpTab(QtWidgets.QWidget):
         self.http_section.setVisible(product.http_flags is not None)
         self.stdio_notice.setVisible(product.http_flags is None)
         self.solver_section.setVisible(bool(product.connect_flag))
+        geometry = product.key == "pyansys-geometry"
+        self.solver_section.setTitle(
+            "Geometry service" if geometry else "Solver connection"
+        )
+        self.connect.setText(
+            "Connect to a running Geometry service"
+            if geometry
+            else "Connect to a running solver on startup"
+        )
         self.solver_fields.setVisible(self.connect.isChecked())
         self.aedt_section.setVisible(product.key == "pyaedt")
         self.start_button.setVisible(product.http_flags is not None)
@@ -1645,7 +1654,7 @@ class McpTab(QtWidgets.QWidget):
                     product.connect_flag,
                     product.machine_flag,
                     self.machine.text().strip() or "127.0.0.1",
-                    "--port",
+                    product.port_flag,
                     str(self.solver_port.value()),
                 ]
             )
@@ -1727,6 +1736,9 @@ class McpTab(QtWidgets.QWidget):
             "--non-graphical",
             "--include-context",
             "--dynamic-tool-discovery",
+            self.product.connect_flag,
+            self.product.machine_flag,
+            self.product.port_flag,
         }
         self._launch_schema = [
             option for option in schema if not managed.intersection(option["flags"])

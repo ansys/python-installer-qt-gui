@@ -9,11 +9,13 @@ and HTTP readiness. It writes a machine-readable report beneath the given root.
 """
 
 import argparse
+from contextlib import contextmanager
 import json
 from pathlib import Path
 import queue
 import socket
 import subprocess
+from tempfile import TemporaryDirectory
 import threading
 import time
 
@@ -23,6 +25,7 @@ from ansys.tools.installer.mcp_backend import (
     console_executable,
     installed_bundle_members,
     installed_version,
+    python_executable,
 )
 from ansys.tools.installer.mcp_catalog import PRODUCTS
 from ansys.tools.installer.mcp_tab import McpTab
@@ -178,6 +181,31 @@ def _probe_server(tab, app, workspace):
     return result
 
 
+@contextmanager
+def _geometry_test_service(environment):
+    """Start an isolated Geometry startup fixture with the installed PyGeometry API."""
+    with TemporaryDirectory(prefix="apm-geometry-") as directory:
+        port_file = Path(directory) / "port"
+        fixture = Path(__file__).with_name("geometry_smoke_service.py")
+        with subprocess.Popen(
+            [str(python_executable(environment)), str(fixture), str(port_file)],
+            stdin=subprocess.PIPE,
+        ) as process:
+            try:
+                deadline = time.monotonic() + 30
+                while not port_file.exists() or not port_file.stat().st_size:
+                    if process.poll() is not None or time.monotonic() > deadline:
+                        raise RuntimeError("The Geometry test service did not start.")
+                    time.sleep(0.05)
+                yield int(port_file.read_text(encoding="ascii"))
+            finally:
+                process.stdin.close()
+                try:
+                    process.wait(timeout=5)
+                except subprocess.TimeoutExpired:
+                    process.kill()
+
+
 def main():
     """Run the requested products through installation and protocol validation."""
     parser = argparse.ArgumentParser(description=__doc__)
@@ -237,7 +265,18 @@ def main():
                         )
                 else:
                     tab._open_ide_setup()
-                    result.update(_probe_server(tab, app, workspace / product.key))
+                    if product.key == "pyansys-geometry":
+                        with _geometry_test_service(tab.environment) as port:
+                            tab.connect.setChecked(True)
+                            tab.machine.setText("127.0.0.1")
+                            tab.solver_port.setValue(port)
+                            tab.extra.setPlainText('["--transport-mode", "insecure"]')
+                            result["geometry_service"] = "loopback gRPC fixture"
+                            result.update(
+                                _probe_server(tab, app, workspace / product.key)
+                            )
+                    else:
+                        result.update(_probe_server(tab, app, workspace / product.key))
                 result["passed"] = True
                 print(json.dumps(result), flush=True)
             except Exception as error:

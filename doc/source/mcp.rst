@@ -116,6 +116,10 @@ Connect a coding agent
 After installing a server, select **Set up IDE or agent** to go directly
 to its configuration. The IDE starts the server when it needs it.
 
+PyAnsys Geometry MCP needs a Geometry service when it starts. To use a running
+service, enter its host and port under **Shared HTTP server > Geometry service**.
+This setting applies to both automatic IDE connections and shared HTTP servers.
+
 For one IDE or coding agent, open **IDE and agent setup** and keep\n**Automatic (stdio)** selected. The agent starts the installed
 MCP console script directly. The manager does not need to remain open.
 For shared HTTP access, use **Start HTTP server** under **Shared HTTP server**.

@@ -43,6 +43,7 @@ class McpProduct:
     product_port: int = 0
     console_script: str = ""
     is_bundle: bool = False
+    port_flag: str = "--port"
 
     @property
     def launcher(self):
@@ -116,8 +117,12 @@ PRODUCTS = (
         "pyansys-geometry",
         "PyAnsys Geometry MCP",
         "ansys-geometry-mcp",
-        "Geometry: create, inspect, and modify CAD models.",
+        "Geometry: create, inspect, and modify CAD models. Requires a Geometry service.",
+        connect_flag="--connect-to-existing-service",
+        machine_flag="--geometry-host",
+        product_port=50051,
         console_script="pyansys-geometry-mcp",
+        port_flag="--geometry-port",
     ),
     McpProduct(
         "pyansys",
