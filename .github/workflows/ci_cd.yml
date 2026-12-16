@@ -24,7 +24,7 @@ jobs:
     name: "Documentation style"
     runs-on: ubuntu-latest
     steps:
-      - uses: ansys/actions/doc-style@06390ed64756cfc992121a6d6626a811e352c0e9 # v11.2.1
+      - uses: ansys/actions/doc-style@0d6b85c113763118d54066303e7fb187249b582a # v11.2.2
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -38,7 +38,7 @@ jobs:
       GH_ACTOR_EMAIL: ${{ github.actor }}@users.noreply.github.com
     steps:
       - name: PyAnsys code style checks
-        uses: ansys/actions/code-style@06390ed64756cfc992121a6d6626a811e352c0e9 # v11.2.1
+        uses: ansys/actions/code-style@0d6b85c113763118d54066303e7fb187249b582a # v11.2.2
         with:
           python-version: ${{ env.MAIN_PYTHON_VERSION }}
           commit-changes: true
@@ -62,7 +62,7 @@ jobs:
       - name: Setup headless display
         uses: pyvista/setup-headless-display-action@10e6efb97af3cd1523828f0e22c39f0e4567f3e4 # v5.2.0
 
-      - uses: ansys/actions/tests-pytest@5a91d7c2c4da2e86f2b3b62ba62daad189a6b77c # v11.2.0
+      - uses: ansys/actions/tests-pytest@0d6b85c113763118d54066303e7fb187249b582a # v11.2.2
         with:
           python-version: ${{ matrix.python-version }}
 
@@ -86,7 +86,7 @@ jobs:
       - name: Setup headless display
         uses: pyvista/setup-headless-display-action@10e6efb97af3cd1523828f0e22c39f0e4567f3e4 # v5.2.0
 
-      - uses: ansys/actions/tests-pytest@06390ed64756cfc992121a6d6626a811e352c0e9 # v11.2.1
+      - uses: ansys/actions/tests-pytest@0d6b85c113763118d54066303e7fb187249b582a # v11.2.2
         with:
           python-version: ${{ matrix.python-version }}
 
@@ -99,7 +99,7 @@ jobs:
       QT_QPA_PLATFORM: offscreen
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: '3.13'
       - name: Install and initialize the published MCPs
@@ -117,7 +117,7 @@ jobs:
     needs: [doc-style]
     steps:
       - name: Build project documentation
-        uses: ansys/actions/doc-build@06390ed64756cfc992121a6d6626a811e352c0e9 # v11.2.1
+        uses: ansys/actions/doc-build@0d6b85c113763118d54066303e7fb187249b582a # v11.2.2
         with:
           python-version: ${{ env.MAIN_PYTHON_VERSION }}
           dependencies: "libegl1"
@@ -142,7 +142,7 @@ jobs:
     needs: [doc-build]
     if: github.ref == 'refs/heads/main'
     steps:
-      - uses: ansys/actions/doc-deploy-dev@06390ed64756cfc992121a6d6626a811e352c0e9 # v11.2.1
+      - uses: ansys/actions/doc-deploy-dev@0d6b85c113763118d54066303e7fb187249b582a # v11.2.2
         with:
           cname: ${{ env.DOCUMENTATION_CNAME }}
           token: ${{ secrets.PYANSYS_CI_BOT_TOKEN }}
@@ -533,7 +533,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Automerge PRs
-        uses: ansys/actions/hk-automerge-prs@06390ed64756cfc992121a6d6626a811e352c0e9 # v11.2.1
+        uses: ansys/actions/hk-automerge-prs@0d6b85c113763118d54066303e7fb187249b582a # v11.2.2
         with:
           approver: ${{ secrets.PYANSYS_CI_BOT_USERNAME }}
           approver-token: ${{ secrets.PYANSYS_CI_BOT_TOKEN }}
@@ -602,7 +602,7 @@ jobs:
     needs: [release, doc-build]
     steps:
       - name: Deploy the stable documentation
-        uses: ansys/actions/doc-deploy-stable@06390ed64756cfc992121a6d6626a811e352c0e9 # v11.2.1
+        uses: ansys/actions/doc-deploy-stable@0d6b85c113763118d54066303e7fb187249b582a # v11.2.2
         with:
           cname: ${{ env.DOCUMENTATION_CNAME }}
           token: ${{ secrets.PYANSYS_CI_BOT_TOKEN }}
