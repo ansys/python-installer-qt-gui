@@ -1,0 +1,890 @@
+
+<!DOCTYPE html>
+
+
+<html lang="en" data-content_root="./" >
+
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+
+    <title>Manage PyAnsys MCPs &#8212; Ansys Python Manager</title>
+  
+  
+  
+  
+  <script data-cfasync="false">
+    document.documentElement.dataset.mode = localStorage.getItem("mode") || "";
+    document.documentElement.dataset.theme = localStorage.getItem("theme") || "";
+  </script>
+  <!--
+    this give us a css class that will be invisible only if js is disabled
+  -->
+  <noscript>
+    <style>
+      .pst-js-only { display: none !important; }
+
+    </style>
+  </noscript>
+  
+  <!-- Loaded before other Sphinx assets -->
+  <link href="_static/styles/theme.css?digest=0790524f97105ba85085" rel="stylesheet" />
+<link href="_static/styles/pydata-sphinx-theme.css?digest=0790524f97105ba85085" rel="stylesheet" />
+
+    <link rel="stylesheet" type="text/css" href="_static/pygments.css?v=8f2a1f02" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/ansys-sphinx-theme.css?v=5ffe81b6" />
+    <link rel="stylesheet" type="text/css" href="_static/copybutton.css?v=76b2166b" />
+    <link rel="stylesheet" type="text/css" href="_static/styles/ansys-sphinx-theme.css?v=5ffe81b6" />
+    <link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.23/css/jquery.dataTables.min.css" />
+    <link rel="stylesheet" type="text/css" href="https://www.nerdfonts.com/assets/css/webfont.css" />
+    <link rel="stylesheet" type="text/css" href="_static/sphinx-design.min.css?v=95c83b7e" />
+  
+  <!-- So that users can add custom icons -->
+  <script defer src="_static/scripts/fontawesome.js?digest=0790524f97105ba85085"></script>
+  <!-- Pre-loaded scripts that we'll load fully later -->
+  <link rel="preload" as="script" href="_static/scripts/bootstrap.js?digest=0790524f97105ba85085" />
+<link rel="preload" as="script" href="_static/scripts/pydata-sphinx-theme.js?digest=0790524f97105ba85085" />
+
+
+  <!-- Include desired assets -->
+  <script src="https://code.jquery.com/jquery-3.6.4.min.js"></script>
+  
+
+  
+    <link href="_static/css/breadcrumbs.css" rel="stylesheet" />
+  
+    <script src="_static/documentation_options.js?v=8548ff19"></script>
+    <script src="_static/doctools.js?v=9bcbadda"></script>
+    <script src="_static/sphinx_highlight.js?v=dc90522c"></script>
+    <script src="_static/clipboard.min.js?v=a7894cd8"></script>
+    <script src="_static/copybutton.js?v=f281be69"></script>
+    <script src="https://cdn.datatables.net/1.10.23/js/jquery.dataTables.min.js"></script>
+    <script src="_static/design-tabs.js?v=f930bc37"></script>
+    <script>DOCUMENTATION_OPTIONS.pagename = 'mcp';</script>
+    <script>
+        DOCUMENTATION_OPTIONS.theme_version = '0.18.0';
+        DOCUMENTATION_OPTIONS.theme_switcher_json_url = 'https://installer.docs.pyansys.com/versions.json';
+        DOCUMENTATION_OPTIONS.theme_switcher_version_match = 'dev';
+        DOCUMENTATION_OPTIONS.show_version_warning_banner =
+            false;
+        </script>
+    <script>DOCUMENTATION_OPTIONS.search_as_you_type = false;</script>
+    <link rel="index" title="Index" href="genindex.html" />
+    <link rel="search" title="Search" href="search.html" />
+    <link rel="prev" title="User guide" href="user_guide.html" />
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1"/>
+  <meta name="docsearch:language" content="en"/>
+  <meta name="docsearch:version" content="0.7.dev0" />
+  
+    
+    <script src="_static/searchtools.js"></script>
+    <script src="_static/language_data.js"></script>
+    <script src="searchindex.js"></script>
+  
+  <link rel="canonical" href="https://installer.docs.pyansys.com/version/stable/mcp.html" />
+  <meta name="robots" content="noindex, follow" />
+  </head>
+  <body data-default-mode="">
+  
+  
+  <div id="pst-skip-link" class="skip-link d-print-none"><a href="#main-content">Skip to main content</a></div>
+
+  
+  
+  <div id="pst-scroll-pixel-helper"></div>
+  
+  <button type="button" class="btn rounded-pill" id="pst-back-to-top">
+    <i class="fa-solid fa-arrow-up"></i>Back to top</button>
+  
+  
+  
+  
+  <dialog id="pst-search-dialog">
+    
+<form class="bd-search d-flex align-items-center"
+      action="search.html"
+      method="get">
+  <i class="fa-solid fa-magnifying-glass"></i>
+  <input type="search"
+         class="form-control"
+         name="q"
+         placeholder="Search the docs ..."
+         aria-label="Search the docs ..."
+         autocomplete="off"
+         autocorrect="off"
+         autocapitalize="off"
+         spellcheck="false"/>
+  <span class="search-button__kbd-shortcut"><kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd></span>
+</form>
+  </dialog>
+
+  <div class="pst-async-banner-revealer d-none">
+  <aside id="bd-header-version-warning" class="d-none d-print-none" aria-label="Version warning"></aside>
+</div>
+
+  
+  
+    <header id="pst-header" class="bd-header navbar navbar-expand-lg bd-navbar d-print-none">
+<div class="bd-header__inner bd-page-width">
+  <button class="pst-navbar-icon sidebar-toggle primary-toggle" aria-label="Site navigation">
+    <span class="fa-solid fa-bars"></span>
+  </button>
+  
+  
+  <div class="col-lg-3 navbar-header-items__start">
+    
+      <div class="navbar-item">
+
+  
+
+<a class="navbar-brand logo" href="https://docs.pyansys.com/">
+  
+  
+  
+  
+  
+    
+    
+      
+    
+    
+    <img src="_static/pyansys_logo_transparent_black.png" class="logo__image only-light" alt="Ansys Python Manager - Home"/>
+    <img src="_static/pyansys_logo_transparent_white.png" class="logo__image only-dark pst-js-only" alt="Ansys Python Manager - Home"/>
+  
+  
+</a></div>
+    
+  </div>
+  
+  <div class="col-lg-9 navbar-header-items">
+    
+    <div class="me-auto navbar-header-items__center">
+      
+        <div class="navbar-item">
+
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="index.html" title="Ansys Python Manager home">Home</a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="installer.html">
+    Usage instructions
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="contributing.html">
+    Contributing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="user_guide.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#">
+    Manage PyAnsys MCPs
+  </a>
+</li>
+
+  </ul>
+</nav>
+</div>
+      
+    </div>
+    
+    
+    <div class="navbar-header-items__end">
+      
+      
+        <div class="navbar-item">
+<div class="search-bar pst-js-only" id="search-bar">
+  <form class="bd-search d-flex align-items-center" action="search.html" method="get">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input type="search" class="form-control" name="q" placeholder="Search the docs ..."
+      aria-label="Search the docs ..." autocomplete="off" autocorrect="off"
+      autocapitalize="off" spellcheck="false" />
+    <span class="search-button__kbd-shortcut">
+      <kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd>
+    </span>
+  </form>
+  
+  <div id="static-search-results" class="static-search-results" style="display:none;" tabindex="0"></div>
+  
+</div></div>
+      
+        <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-2"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-2"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-2"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-2">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+      
+        <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+      
+        <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ansys/python-installer-qt-gui" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+      
+    </div>
+    
+  </div>
+  
+  
+
+  
+    <button class="pst-navbar-icon sidebar-toggle secondary-toggle" aria-label="On this page">
+      <span class="fa-solid fa-outdent"></span>
+    </button>
+  
+</div>
+
+    </header>
+  
+  
+    
+<!--
+  Announcement Version Loader
+  Dynamically loads the announcement.html content into the announcement_msg div.
+-->
+<div id="announcement_msg" aria-live="polite"></div>
+<script>
+  // Fetch and inject the announcement HTML content
+  fetch("announcement.html")
+    .then((response) => {
+      if (!response.ok) {
+        throw new Error(`HTTP error: ${response.status} Announcement.html file not found, Please ignore this, if you are in dev/stable documentation`);
+      }
+      return response.text();
+    })
+    .then((text) => {
+      var msgDiv = document.getElementById("announcement_msg");
+      if (msgDiv) {
+        msgDiv.innerHTML = text;
+      }
+    })
+    .catch((error) => {
+      // Log only unexpected fetch errors
+      if (!(error.message && error.message.startsWith("HTTP error: 404"))) {
+        console.error(`Fetch problem: ${error.message} Announcement.html could not be loaded.`);
+      }
+    });
+</script>
+  
+
+
+  <div class="bd-container">
+    <div class="bd-container__inner bd-page-width">
+      
+      
+      
+      <dialog id="pst-primary-sidebar-modal"></dialog>
+      <div id="pst-primary-sidebar" class="bd-sidebar-primary bd-sidebar">
+        
+
+  
+  <div class="sidebar-header-items sidebar-primary__section">
+    
+    
+      <div class="sidebar-header-items__center">
+        
+          
+          
+            <div class="navbar-item">
+
+<nav>
+  <ul class="bd-navbar-elements navbar-nav">
+    
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="index.html" title="Ansys Python Manager home">Home</a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="installer.html">
+    Usage instructions
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="contributing.html">
+    Contributing
+  </a>
+</li>
+
+
+<li class="nav-item ">
+  <a class="nav-link nav-internal" href="user_guide.html">
+    User guide
+  </a>
+</li>
+
+
+<li class="nav-item current active">
+  <a class="nav-link nav-internal" href="#">
+    Manage PyAnsys MCPs
+  </a>
+</li>
+
+  </ul>
+</nav>
+</div>
+          
+        
+      </div>
+    
+    
+    
+      <div class="sidebar-header-items__end">
+        
+          <div class="navbar-item">
+<div class="search-bar pst-js-only" id="search-bar">
+  <form class="bd-search d-flex align-items-center" action="search.html" method="get">
+    <i class="fa-solid fa-magnifying-glass"></i>
+    <input type="search" class="form-control" name="q" placeholder="Search the docs ..."
+      aria-label="Search the docs ..." autocomplete="off" autocorrect="off"
+      autocapitalize="off" spellcheck="false" />
+    <span class="search-button__kbd-shortcut">
+      <kbd class="kbd-shortcut__modifier">Ctrl</kbd>+<kbd>K</kbd>
+    </span>
+  </form>
+  
+  <div id="static-search-results" class="static-search-results" style="display:none;" tabindex="0"></div>
+  
+</div></div>
+        
+          <div class="navbar-item">
+<div class="version-switcher__container dropdown pst-js-only">
+  <button id="pst-version-switcher-button-3"
+    type="button"
+    class="version-switcher__button btn btn-sm dropdown-toggle"
+    data-bs-toggle="dropdown"
+    aria-haspopup="listbox"
+    aria-controls="pst-version-switcher-list-3"
+    aria-label="Version switcher list"
+  >
+    Choose version  <!-- this text may get changed later by javascript -->
+    <span class="caret"></span>
+  </button>
+  <div id="pst-version-switcher-list-3"
+    class="version-switcher__menu dropdown-menu list-group-flush py-0"
+    role="listbox" aria-labelledby="pst-version-switcher-button-3">
+    <!-- dropdown will be populated by javascript on page load -->
+  </div>
+</div></div>
+        
+          <div class="navbar-item">
+
+<div class="theme-switch-container dropdown pst-js-only" data-bs-toggle="tooltip" data-bs-placement="bottom" title="Color mode">
+  <button class="btn btn-sm nav-link pst-navbar-icon theme-switch-button dropdown-toggle" aria-label="Color mode" data-bs-toggle="dropdown">
+    <i class="theme-switch fa-solid fa-sun fa-lg fa-fw" data-mode="light" title="Light"></i>
+    <i class="theme-switch fa-solid fa-moon fa-lg fa-fw" data-mode="dark" title="Dark"></i>
+    <i class="theme-switch fa-solid fa-circle-half-stroke fa-lg fa-fw" data-mode="auto" title="System Settings"></i>
+  </button>
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="auto"><i class="fa-solid fa-circle-half-stroke fa-lg fa-fw me-1"></i>System Settings</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="light"><i class="fa-solid fa-sun fa-lg fa-fw me-1"></i>Light</button></li>
+    <li><button class="dropdown-item d-flex align-items-center theme-change-button" data-mode="dark"><i class="fa-solid fa-moon fa-lg fa-fw me-1"></i>Dark</button></li>
+  </ul>
+</div></div>
+        
+          <div class="navbar-item"><ul class="navbar-icon-links"
+    aria-label="Icon Links">
+        <li class="nav-item">
+          
+          
+          
+          
+          
+          
+          
+          
+          <a href="https://github.com/ansys/python-installer-qt-gui" title="GitHub" class="nav-link pst-navbar-icon" rel="noopener" target="_blank" data-bs-toggle="tooltip" data-bs-placement="bottom"><i class="fa-brands fa-github fa-lg" aria-hidden="true"></i><span class="visually-hidden">GitHub</span></a>
+        </li>
+</ul></div>
+        
+      </div>
+    
+  </div>
+  
+    <div class="sidebar-primary-items__start sidebar-primary__section">
+        <div class="sidebar-primary-item pst-sidebar-collapse"><button id="pst-collapse-sidebar-button" aria-expanded="true" aria-controls="pst-primary-sidebar"><svg class="pst-icon svg-inline--fa" role="img" aria-hidden="true" focusable="false" viewBox="0 0 16 16" xmlns="http://www.w3.org/2000/svg">
+    <path fill="currentColor" d="M3 15.5C2.36232 15.5 1.74874 15.2564 1.28478 14.8189C0.820828 14.3815 0.541576 13.7832 0.504167 13.1467L0.5 13L0.5 3C0.499965 2.36232 0.743605 1.74874 1.18107 1.28478C1.61854 0.820828 2.21676 0.541576 2.85333 0.504167L3 0.5L13 0.5C13.6377 0.499965 14.2513 0.743605 14.7152 1.18107C15.1792 1.61854 15.4584 2.21676 15.4958 2.85333L15.5 3L15.5 13C15.5 13.6377 15.2564 14.2513 14.8189 14.7152C14.3815 15.1792 13.7832 15.4584 13.1467 15.4958L13 15.5L3 15.5ZM3 13.8333L10.5 13.8333L10.5 2.16667L3 2.16667C2.79589 2.16669 2.59889 2.24163 2.44636 2.37726C2.29383 2.5129 2.19638 2.69979 2.1725 2.9025L2.16667 3L2.16667 13C2.16669 13.2041 2.24163 13.4011 2.37726 13.5536C2.5129 13.7062 2.69979 13.8036 2.9025 13.8275L3 13.8333ZM6.65583 10.325L6.5775 10.2558L4.91083 8.58917C4.76735 8.44567 4.68116 8.25476 4.66843 8.05223C4.65569 7.84971 4.71729 7.6495 4.84167 7.48917L4.91083 7.41083L6.5775 5.74417C6.72747 5.59471 6.9287 5.50794 7.14032 5.50148C7.35194 5.49502 7.55809 5.56935 7.7169 5.70937C7.8757 5.8494 7.97525 6.04463 7.99533 6.25539C8.01541 6.46616 7.95451 6.67667 7.825 6.84417L7.75583 6.9225L6.67917 8L7.75583 9.0775C7.89931 9.22099 7.98551 9.41191 7.99824 9.61443C8.01097 9.81695 7.94938 10.0172 7.825 10.1775L7.75583 10.2558C7.61234 10.3993 7.42142 10.4855 7.2189 10.4982C7.01638 10.511 6.81617 10.4494 6.65583 10.325Z"/>
+  </svg>
+  <span class="pst-collapse-sidebar-label">Collapse Sidebar</span>
+  <span class="pst-expand-sidebar-label">Expand Sidebar</span>
+</button></div>
+        <div class="sidebar-primary-item">
+
+
+<nav class="bd-docs-nav bd-links"
+     aria-label="Section Navigation">
+  <p class="bd-links__title" role="heading" aria-level="1">Section Navigation</p>
+  <div class="bd-toc-item navbar-nav"></div>
+</nav></div>
+    </div>
+  
+  
+  <div class="sidebar-primary-items__end sidebar-primary__section">
+      <div class="sidebar-primary-item">
+<div id="ethical-ad-placement"
+      class="flat"
+      data-ea-publisher="readthedocs"
+      data-ea-type="readthedocs-sidebar"
+      data-ea-manual="true">
+</div></div>
+  </div>
+
+
+      </div>
+      
+      <main id="main-content" class="bd-main" role="main">
+        
+        
+          <div class="bd-content">
+            <div class="bd-article-container">
+              
+              <div class="bd-header-article d-print-none">
+<div class="header-article-items header-article__inner">
+  
+    <div class="header-article-items__start">
+      
+        <div class="header-article-item">
+<nav aria-label="Breadcrumb">
+  <ul class="bd-breadcrumbs">
+         
+    <li class="breadcrumb-item breadcrumb-home">
+      <a href="https://docs.pyansys.com/" class="nav-link">PyAnsys</a>
+    </li>
+     
+    <li class="breadcrumb-item">
+      <a
+        href="index.html"
+        class="nav-link"
+        aria-label="Home"
+      >
+        <i class="fa-solid fa-home"></i>
+      </a>
+    </li>
+      
+    <li class="breadcrumb-item active" aria-current="page"><span class="ellipsis">Manage PyAnsys MCPs</span></li>
+    
+  </ul>
+</nav>
+</div>
+      
+    </div>
+  
+  
+</div>
+</div>
+              
+              
+              
+                
+<div id="searchbox"></div>
+                <article class="bd-article">
+                  
+  <section id="manage-pyansys-mcps">
+<h1>Manage PyAnsys MCPs<a class="headerlink" href="#manage-pyansys-mcps" title="Link to this heading">#</a></h1>
+<p>The <strong>PyAnsys MCPs</strong> tab installs the public Ansys Model Context Protocol
+(MCP) servers and configures coding agents to use them. Each product has a
+separate Python environment, so installing one server does not change another
+server’s dependencies. The manager itself continues to support Python 3.10
+and later; the MCP environments need newer Python versions.</p>
+<section id="supported-servers">
+<h2>Supported servers<a class="headerlink" href="#supported-servers" title="Link to this heading">#</a></h2>
+<p>Use the <strong>Documentation</strong> link next to the selected product to find its
+current solver requirements and connection options. See the official documentation for
+<a class="reference external" href="https://aedt-mcp.docs.pyansys.com/">PyAEDT</a>,
+<a class="reference external" href="https://mechanical-mcp.docs.pyansys.com/">PyMechanical</a>,
+<a class="reference external" href="https://fluent-mcp.docs.pyansys.com/">PyFluent</a>,
+<a class="reference external" href="https://mapdl-mcp.docs.pyansys.com/">PyMAPDL</a>,
+<a class="reference external" href="https://lumerical-mcp.docs.pyansys.com/">PyLumerical</a>,
+<a class="reference external" href="https://cfx-mcp.docs.pyansys.com/">PyCFX</a>, or
+<a class="reference external" href="https://geometry-mcp.docs.pyansys.com/">PyAnsys Geometry</a>.</p>
+<p>APM reads Python requirements from the selected PyPI release, Git source, or
+offline wheel. The installer also checks the requirements of all dependencies.</p>
+<p>Ansys products and appropriate licenses must be installed or accessible
+separately. Consult each server’s setup guide for supported solver versions,
+platforms, and local or remote connection requirements. Installing an MCP
+package does not install or license an Ansys solver.</p>
+</section>
+<section id="install-a-server">
+<h2>Install a server<a class="headerlink" href="#install-a-server" title="Link to this heading">#</a></h2>
+<ol class="arabic simple">
+<li><p>Install a compatible 64-bit Python using <strong>Install Python</strong>, or use an
+existing installation. APM shows the requirements of the selected release.</p></li>
+<li><p>Select a product in <strong>PyAnsys MCPs</strong>, then open <strong>Installation</strong>.</p></li>
+<li><p>Under <strong>Python environment</strong>, keep <strong>Dedicated environment (recommended)</strong>
+and use <strong>Select Python version</strong>, the same dropdown used by
+<strong>Create virtual environments</strong>. The selector remains available after installation.
+Selecting another Python creates or reuses a separate dedicated environment;
+the previous environment is preserved.</p></li>
+<li><p>To reuse a virtual or conda environment, choose <strong>Existing virtual environment</strong>.
+<strong>Available virtual environments</strong> uses the same discovery as
+<strong>Manage Python environments</strong>. System Python installations are rejected as
+installation targets. Stop the manager’s server before changing its environment.</p></li>
+<li><p>Select a PyPI release (leave <strong>Latest</strong> to check the newest published release),
+or an official Git branch, tag, or commit. Git installations require Git.</p></li>
+<li><p>Click <strong>Install MCP</strong>. For an installed MCP, the action becomes <strong>Update / repair</strong>.
+Progress appears below the page; expand <strong>Activity log</strong> for details.
+The final installation step checks dependency consistency.</p></li>
+</ol>
+<p>Managed environments and settings are under
+<code class="docutils literal notranslate"><span class="pre">~/.ansys/ansys_python_manager/mcp</span></code>. Managed environments also appear in
+<strong>Manage Python environments</strong>. Cancelling an installation can leave a
+partial environment; retry <strong>Update / repair</strong> to finish it. A cancelled or
+failed installation is never reported as successful.</p>
+<p><strong>Latest</strong> checks PyPI every time and installs that exact version with upgrade
+enabled, including when an older version is already installed. It never
+substitutes an older MCP release to accommodate an unsupported Python. If the
+version check cannot reach PyPI, installation stops without changing the
+environment. Choose an explicit version from the dropdown for reproducible setups; the
+version field cannot be edited. Opening it loads releases automatically. APM caches this list for
+15 minutes; <strong>Latest</strong> still performs a fresh check before installation.</p>
+<p>The Python dropdowns update for the selected product, source, and release.
+APM checks the actual interpreter version and architecture against the exact
+release requirements. Unsupported discovered Python versions are hidden from the normal dropdown.
+Virtual environments remain visible with compatibility information. A compatible Python is selected for a new dedicated environment;
+an existing environment is never silently replaced by another selection.
+Late responses from an earlier selection cannot change the current choices.
+Installation always checks the requirements again before making changes.</p>
+<p>Returning to this tab reuses the choices already discovered by the other APM
+tabs. <strong>Refresh</strong> scans in the background without blocking navigation. Use
+<strong>Other locations and details</strong> to add a Python executable or an environment
+outside the configured search folders, or to inspect the full environment path.
+Manually added interpreters remain visible. All selections must meet the
+release’s Python requirements and use a 64-bit interpreter.</p>
+<p>Existing incompatible environments are preserved; create a supported
+environment in <strong>Create virtual environments</strong> and select it here.</p>
+<p>On Linux, uninstalling the manager offers separate options to remove settings
+and managed environments. Removing settings preserves MCP environments;
+removing managed environments includes the product environments. Existing
+custom environments outside the manager’s configured locations are preserved.</p>
+<p>For an offline installation, select <strong>Offline wheelhouse</strong> under <strong>Install from</strong>
+and provide a directory of
+wheels or a wheelhouse ZIP. Include the chosen MCP package and all dependencies,
+including build dependencies if distributing source packages. Wheels must
+match the target operating system, architecture, and Python version. The
+manager passes <code class="docutils literal notranslate"><span class="pre">--no-index</span></code> to pip and does not query PyPI.
+Git sources are unavailable in offline mode. ZIP extraction
+rejects traversal paths and symbolic links.
+The version dropdown automatically lists versions found in the selected folder
+or ZIP. In offline mode, <strong>Latest</strong> means the newest stable MCP wheel in the selected
+wheelhouse; the manager does not contact PyPI.</p>
+</section>
+<section id="install-the-pyansys-mcp-bundle">
+<h2>Install the PyAnsys MCP bundle<a class="headerlink" href="#install-the-pyansys-mcp-bundle" title="Link to this heading">#</a></h2>
+<p>Select <strong>PyAnsys MCP (metapackage)</strong> and install it into a dedicated environment
+to get the server versions specified by that release. The bundle has no server
+of its own. After installation, choose a bundled server beside <strong>Set up IDE or
+agent</strong>. APM opens the selected server in the same environment, ready to
+configure for your IDE. Update or repair bundled servers from the metapackage
+installation page. See the
+<a class="reference external" href="https://pypi.org/project/pyansys-mcp/">PyAnsys MCP package page</a> for details.
+Servers installed individually remain available in their own environments.</p>
+</section>
+<section id="connect-a-coding-agent">
+<h2>Connect a coding agent<a class="headerlink" href="#connect-a-coding-agent" title="Link to this heading">#</a></h2>
+<p>After installing a server, select <strong>Set up IDE or agent</strong> to go directly
+to its configuration. The IDE starts the server when it needs it.</p>
+<p>PyAnsys Geometry MCP needs a Geometry service when it starts. To use a running
+service, enter its host and port under <strong>Shared HTTP server &gt; Geometry service</strong>.
+This setting applies to both automatic IDE connections and shared HTTP servers.</p>
+<p>For one IDE or coding agent, open <strong>IDE and agent setup</strong> and keepn**Automatic (stdio)** selected. The agent starts the installed
+MCP console script directly. The manager does not need to remain open.
+For shared HTTP access, use <strong>Start HTTP server</strong> under <strong>Shared HTTP server</strong>.
+The manager binds to <code class="docutils literal notranslate"><span class="pre">127.0.0.1</span></code> and waits for an MCP initialize response
+before reporting readiness. Its servers stop when the manager exits.</p>
+<p>The <strong>Local HTTP server</strong> section separates the endpoint and server status from
+the optional <strong>Solver connection</strong> section. Solver host and port appear only
+when connecting on startup is enabled. Less common options are under
+<strong>Advanced launch settings</strong>, with separate sections for product options,
+additional arguments, and environment variables. Server actions stay visible
+when scrolling or viewing the activity log. PyLumerical instead shows its
+automatic stdio connection and a shortcut to <strong>IDE and agent setup</strong>.</p>
+<p>HTTP transport ports are distinct from Ansys solver connection ports.
+PyAEDT, PyMechanical, and PyMAPDL expose solver connection fields. PyAEDT also
+offers graphical mode, context tools, and dynamic tool discovery. Additional
+product options are read from the installed release when expanding advanced
+settings. Use <strong>Add an option</strong> to select a flag, a choice, or a value. Options
+include their help text and defaults in tooltips. APM reads the argument parser
+in a separate process and exits before starting a server or connecting a solver.
+Unsupported saved options must be removed before launching. If a future release
+changes its parser, consult <strong>Documentation</strong> and use <strong>Custom arguments</strong>.
+Expert options can also be entered as a JSON string array, for example:</p>
+<div class="highlight-json notranslate"><div class="highlight"><pre><span></span><span class="p">[</span><span class="s2">"--transport-mode"</span><span class="p">,</span><span class="w"> </span><span class="s2">"mtls"</span><span class="p">,</span><span class="w"> </span><span class="s2">"--certs-dir"</span><span class="p">,</span><span class="w"> </span><span class="s2">"C:/Ansys certificates"</span><span class="p">]</span>
+</pre></div>
+</div>
+<p>Environment overrides are a JSON object of string names and values. They are
+passed to manager-owned HTTP processes and included in stdio client profiles.
+Settings, profiles and backups store these values as plain text.</p>
+<p>Under <strong>IDE and agent setup</strong>, select VS Code, the Copilot command-line tool, Claude Desktop,
+Cursor, Codex, or OpenCode. Review the destination path. VS Code defaults to
+the current Copilot harness and its personal <code class="docutils literal notranslate"><span class="pre">~/.copilot/mcp-config.json</span></code>,
+respecting <code class="docutils literal notranslate"><span class="pre">COPILOT_HOME</span></code>. <strong>Choose workspace</strong> selects a project
+<code class="docutils literal notranslate"><span class="pre">.mcp.json</span></code> instead. For older installations, choose <strong>Local harness (legacy)</strong>
+to use the VS Code user-profile <code class="docutils literal notranslate"><span class="pre">mcp.json</span></code> or a workspace <code class="docutils literal notranslate"><span class="pre">.vscode/mcp.json</span></code>.
+The current format uses <code class="docutils literal notranslate"><span class="pre">mcpServers</span></code>; the legacy format uses <code class="docutils literal notranslate"><span class="pre">servers</span></code>.
+See the <a class="reference external" href="https://code.visualstudio.com/docs/agents/reference/mcp-configuration">VS Code MCP configuration reference</a>.
+Choose <strong>Automatic (stdio)</strong> for an agent-managed process or <strong>Shared HTTP server</strong>
+for an already running server. Claude Desktop’s local
+configuration supports stdio here; PyLumerical offers stdio only.</p>
+<p>Click <strong>Review configuration</strong>, review the complete merged document, then click
+<strong>Save reviewed configuration</strong>. The same button guides both steps; editing
+any connection setting requires a new review. The review section opens when a preview is available;
+the actions stay visible below the page. The manager preserves unrelated entries,
+backs up existing files, and replaces the destination atomically. Existing
+product entries are updated under their current names, including recognized
+aliases such as <code class="docutils literal notranslate"><span class="pre">pymechanical</span></code> and <code class="docutils literal notranslate"><span class="pre">pymechanical-mcp</span></code>. Matching aliases
+are consolidated, and repeated saves do not add duplicate servers. Tool
+restrictions, timeouts, unrelated environment variables, and other preferences
+are retained. If several custom entries launch the same product, APM refuses
+to guess which one to replace. It refuses
+to overwrite a file changed after preview. Codex TOML comments are preserved.
+JSON files must be strict JSON: files containing comments or duplicate keys
+are rejected without modification. Merge the preview manually when a client
+uses JSON with comments. Reload or restart the coding agent after saving.
+Codex profiles include a 60-second startup timeout for MCP imports on a cold
+environment. The command and argument fields follow the
+<a class="reference external" href="https://developers.openai.com/codex/mcp/">official Codex MCP configuration</a>.</p>
+<p>New OpenCode profiles follow the current V2 <code class="docutils literal notranslate"><span class="pre">mcp.servers</span></code> layout. Existing
+V1 files with server entries directly under <code class="docutils literal notranslate"><span class="pre">mcp</span></code> keep their layout; mixed
+V1/V2 files require manual migration. These formats follow the
+<a class="reference external" href="https://opencode.ai/docs/mcp-servers/">OpenCode MCP reference</a>.</p>
+<p>The generated profiles reference the selected environment. Regenerate them
+after changing the environment or connection settings. An HTTP profile uses
+the selected HTTP port; start that server before connecting the client.</p>
+</section>
+<section id="architecture-and-validation">
+<h2>Architecture and validation<a class="headerlink" href="#architecture-and-validation" title="Link to this heading">#</a></h2>
+<p>The existing <code class="docutils literal notranslate"><span class="pre">main</span></code> module composes the Python installation, environment
+creation and package-management tabs. <code class="docutils literal notranslate"><span class="pre">find_python</span></code> discovers registry,
+Ansys, conda, and configured virtual environments. Platform-specific installers
+and terminal launchers remain in <code class="docutils literal notranslate"><span class="pre">windows_functions</span></code> and <code class="docutils literal notranslate"><span class="pre">linux_functions</span></code>.
+<code class="docutils literal notranslate"><span class="pre">configure_json</span></code> owns the existing environment search settings; updates and
+PyInstaller/NSIS/Linux packaging remain independent of MCP package installation.</p>
+<p>The MCP integration uses a separate native PySide6 tab. The
+<a class="reference external" href="https://github.com/ansys/pyaedt-mcp/tree/main/desktop_app">PyAEDT desktop app</a>
+informed its installation, server controls, advanced settings, logs, and
+profile workflows. Its Flet UI, Windows embedded runtime, tray integration,
+and product-specific executable detection are not dependencies of this Qt app.</p>
+<p><code class="docutils literal notranslate"><span class="pre">mcp_catalog</span></code> defines package and command-line differences. <code class="docutils literal notranslate"><span class="pre">mcp_backend</span></code> handles
+installation plans, metadata, settings, and wheelhouses. <code class="docutils literal notranslate"><span class="pre">mcp_process</span></code> owns
+asynchronous subprocesses and HTTP readiness. <code class="docutils literal notranslate"><span class="pre">mcp_owned_process</span></code> contains
+their descendants in Windows jobs or Unix process sessions, so persistent
+Python workers stop with the server. <code class="docutils literal notranslate"><span class="pre">mcp_profiles</span></code> merges client
+configurations, and <code class="docutils literal notranslate"><span class="pre">mcp_tab</span></code> connects these services to Qt. Adding a product
+requires verifying its published package, Python requirements, launch command,
+transports and client interoperability before extending the catalog and tests.
+<code class="docutils literal notranslate"><span class="pre">mcp_launch</span></code> reads installed launch options without starting a server.
+<code class="docutils literal notranslate"><span class="pre">mcp_releases</span></code> resolves exact releases and validates interpreter versions
+against their metadata before installation.</p>
+<p>The automated suite exercises installation using a small offline wheel,
+profile preservation, product-specific arguments, settings, real subprocesses,
+cancellation, and protocol readiness. CI runs on Windows and Ubuntu 22.04/24.04,
+with container tests on CentOS Stream 9 and Fedora 40. Reproduce the latter with
+<code class="docutils literal notranslate"><span class="pre">scripts/mcp-validation.Dockerfile</span></code>.</p>
+<p>CI runs a separate Windows smoke test against the published packages. Tonreproduce it locally, run:</p>
+<div class="highlight-console notranslate"><div class="highlight"><pre><span></span><span class="go">python scripts/validate_mcp.py --python /path/to/python3.13 --root /tmp/apm-mcp</span>
+</pre></div>
+</div>
+<p>This installs the selected products through the Qt installation pipeline,
+performs stdio initialization and tool discovery, and checks HTTP initialization
+where supported. It writes <code class="docutils literal notranslate"><span class="pre">validation.json</span></code> beneath the validation root.
+It does not exercise solver execution or licensing; those checks require
+the corresponding product installations and licenses.</p>
+</section>
+</section>
+
+
+                </article>
+              
+              
+              
+              
+              
+            </div>
+            
+            
+              
+                <dialog id="pst-secondary-sidebar-modal"></dialog>
+                <div id="pst-secondary-sidebar" class="bd-sidebar-secondary bd-toc"><div class="sidebar-secondary-items sidebar-secondary__inner">
+
+
+  <div class="sidebar-secondary-item">
+<div
+    id="pst-page-navigation-heading-2"
+    class="page-toc tocsection onthispage">
+    <i class="fa-solid fa-list"></i> On this page
+  </div>
+  <nav id="pst-page-toc-nav" class="page-toc" aria-labelledby="pst-page-navigation-heading-2">
+    <ul class="pst-show_toc_level nav section-nav flex-column">
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#supported-servers">Supported servers</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#install-a-server">Install a server</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#install-the-pyansys-mcp-bundle">Install the PyAnsys MCP bundle</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#connect-a-coding-agent">Connect a coding agent</a></li>
+<li class="toc-h2 nav-item toc-entry"><a class="reference internal nav-link" href="#architecture-and-validation">Architecture and validation</a></li>
+</ul>
+  </nav></div>
+
+  <div class="sidebar-secondary-item">
+  <div role="note" aria-label="source link">
+    <ul class="this-page-menu">
+      <li><a href="_sources/mcp.rst.txt"
+            rel="nofollow">Show Source</a></li>
+    </ul>
+   </div></div>
+
+</div></div>
+              
+            
+          </div>
+          <footer class="bd-footer-content">
+            
+          </footer>
+        
+      </main>
+    </div>
+  </div>
+  
+  
+  <!-- Scripts loaded after <body> so the DOM is not blocked -->
+  <script defer src="_static/scripts/bootstrap.js?digest=0790524f97105ba85085"></script>
+<script defer src="_static/scripts/pydata-sphinx-theme.js?digest=0790524f97105ba85085"></script>
+
+
+  <!-- Include desired assets -->
+  
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/require.js/2.3.7/require.min.js"></script>
+
+<script>
+// Passing the search options to the search.js file
+const SEARCH_OPTIONS = JSON.parse('{"keys": ["title", "text", "objectID"], "limit": 10, "threshold": 0.2}');
+const SEARCH_FILE = "_static/search.json";
+const ADVANCE_SEARCH_PATH = "search.html";
+const EXTRA_SOURCES = JSON.parse('""');
+</script>
+
+
+<script src="_static/js/search.js"></script>
+
+  
+  <footer class="bd-footer">
+<div class="bd-footer__inner bd-page-width">
+  
+    <div class="footer-items__start">
+      
+        <div class="footer-item">
+
+  <p class="copyright">
+    
+      © Copyright 2026 Synopsys, Inc. and ANSYS, Inc. All rights reserved.
+      <br/>
+    
+  </p>
+</div>
+      
+        <div class="footer-item">
+
+  <p class="sphinx-version">
+    Created using <a href="https://www.sphinx-doc.org/">Sphinx</a> 8.1.3.
+    <br/>
+  </p>
+</div>
+      
+    </div>
+  
+  
+  
+    <div class="footer-items__end">
+      
+        <div class="footer-item">
+<!--
+  Theme Version Footer
+  Displays the Sphinx theme version and the last updated date.
+  Accessibility and semantic improvements included.
+-->
+<footer class="theme-version" aria-label="Theme version and last update">
+  <span>
+    
+      Built with the
+      <a href="https://sphinxdocs.ansys.com/version/stable/index.html" target="_blank" rel="noopener noreferrer">
+        Ansys Sphinx Theme
+      </a>
+      1.9.0.
+    
+  </span>
+  <br />
+  <span>Last updated on <time id="ast_build_date"></time></span>
+</footer>
+<script>
+  // Set the last updated date in a readable format
+  (function() {
+    var options = { day: "numeric", month: "long", year: "numeric" };
+    var ast_lastModifiedDate = new Date(document.lastModified);
+    var ast_build_date = ast_lastModifiedDate.toLocaleDateString("en-US", options);
+    var dateElem = document.getElementById("ast_build_date");
+    if (dateElem) {
+      dateElem.textContent = ast_build_date;
+    }
+  })();
+</script></div>
+      
+    </div>
+  
+</div>
+
+  </footer>
+  </body>
+</html>
