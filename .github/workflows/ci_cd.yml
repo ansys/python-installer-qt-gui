@@ -24,7 +24,7 @@ jobs:
     name: "Documentation style"
     runs-on: ubuntu-latest
     steps:
-      - uses: ansys/actions/doc-style@0d6b85c113763118d54066303e7fb187249b582a # v11.2.2
+      - uses: ansys/actions/doc-style@61245769300cc64a7cafb5d93f9546a96128072a # v11.2.3
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -38,7 +38,7 @@ jobs:
       GH_ACTOR_EMAIL: ${{ github.actor }}@users.noreply.github.com
     steps:
       - name: PyAnsys code style checks
-        uses: ansys/actions/code-style@0d6b85c113763118d54066303e7fb187249b582a # v11.2.2
+        uses: ansys/actions/code-style@61245769300cc64a7cafb5d93f9546a96128072a # v11.2.3
         with:
           python-version: ${{ env.MAIN_PYTHON_VERSION }}
           commit-changes: true
@@ -62,7 +62,7 @@ jobs:
       - name: Setup headless display
         uses: pyvista/setup-headless-display-action@10e6efb97af3cd1523828f0e22c39f0e4567f3e4 # v5.2.0
 
-      - uses: ansys/actions/tests-pytest@0d6b85c113763118d54066303e7fb187249b582a # v11.2.2
+      - uses: ansys/actions/tests-pytest@61245769300cc64a7cafb5d93f9546a96128072a # v11.2.3
         with:
           python-version: ${{ matrix.python-version }}
 
@@ -86,7 +86,7 @@ jobs:
       - name: Setup headless display
         uses: pyvista/setup-headless-display-action@10e6efb97af3cd1523828f0e22c39f0e4567f3e4 # v5.2.0
 
-      - uses: ansys/actions/tests-pytest@0d6b85c113763118d54066303e7fb187249b582a # v11.2.2
+      - uses: ansys/actions/tests-pytest@61245769300cc64a7cafb5d93f9546a96128072a # v11.2.3
         with:
           python-version: ${{ matrix.python-version }}
 
@@ -117,7 +117,7 @@ jobs:
     needs: [doc-style]
     steps:
       - name: Build project documentation
-        uses: ansys/actions/doc-build@0d6b85c113763118d54066303e7fb187249b582a # v11.2.2
+        uses: ansys/actions/doc-build@61245769300cc64a7cafb5d93f9546a96128072a # v11.2.3
         with:
           python-version: ${{ env.MAIN_PYTHON_VERSION }}
           dependencies: "libegl1"
@@ -142,7 +142,7 @@ jobs:
     needs: [doc-build]
     if: github.ref == 'refs/heads/main'
     steps:
-      - uses: ansys/actions/doc-deploy-dev@0d6b85c113763118d54066303e7fb187249b582a # v11.2.2
+      - uses: ansys/actions/doc-deploy-dev@61245769300cc64a7cafb5d93f9546a96128072a # v11.2.3
         with:
           cname: ${{ env.DOCUMENTATION_CNAME }}
           token: ${{ secrets.PYANSYS_CI_BOT_TOKEN }}
@@ -533,7 +533,7 @@ jobs:
       pull-requests: write
     steps:
       - name: Automerge PRs
-        uses: ansys/actions/hk-automerge-prs@0d6b85c113763118d54066303e7fb187249b582a # v11.2.2
+        uses: ansys/actions/hk-automerge-prs@61245769300cc64a7cafb5d93f9546a96128072a # v11.2.3
         with:
           approver: ${{ secrets.PYANSYS_CI_BOT_USERNAME }}
           approver-token: ${{ secrets.PYANSYS_CI_BOT_TOKEN }}
@@ -587,7 +587,7 @@ jobs:
           cd -
 
       - name: Release to GitHub
-        uses: softprops/action-gh-release@76df9a0d4636bcedaa4271df5a97749b18adabf5 # v3.0.6
+        uses: softprops/action-gh-release@b8fc24e13ab96efed5a0dd7ec0e96411a26065e3 # v3.1.0
         with:
           files: |
             installer/*.zip
@@ -602,7 +602,7 @@ jobs:
     needs: [release, doc-build]
     steps:
       - name: Deploy the stable documentation
-        uses: ansys/actions/doc-deploy-stable@0d6b85c113763118d54066303e7fb187249b582a # v11.2.2
+        uses: ansys/actions/doc-deploy-stable@61245769300cc64a7cafb5d93f9546a96128072a # v11.2.3
         with:
           cname: ${{ env.DOCUMENTATION_CNAME }}
           token: ${{ secrets.PYANSYS_CI_BOT_TOKEN }}
